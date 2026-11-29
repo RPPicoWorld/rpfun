@@ -1,0 +1,55 @@
+; PIO lesson 1: blink an LED without the CPU.
+;
+; Every instruction takes exactly 1 PIO clock cycle. The number in [ ] adds
+; extra idle cycles after the instruction (0 to 31), so "jmp ... [31]" takes
+; 32 cycles in total.
+;
+; One half period (LED on, or LED off):
+;   set pins     1 cycle
+;   set x, 31    1 cycle
+;   jmp x--      32 times round the loop x 32 cycles = 1024 cycles
+;   ------------------------------------------------
+;   total        1026 cycles
+;
+; A full blink (on + off) is therefore 2052 PIO clock cycles.
+
+.program blink
+
+.define public CYCLES_PER_BLINK 2052
+
+.wrap_target
+    set pins, 1         ; LED on
+    set x, 31           ; loop counter: 31, 30, ... 0 = 32 rounds
+on_delay:
+    jmp x-- on_delay [31]
+
+    set pins, 0         ; LED off
+    set x, 31
+off_delay:
+    jmp x-- off_delay [31]
+.wrap                   ; jump back to .wrap_target for free (0 cycles)
+
+% c-sdk {
+#include "hardware/clocks.h"
+
+// Configure state machine 'sm' to run the blink program from 'offset' on 'pin',
+// blinking 'blink_hz' times per second. Returns the clock divider used.
+static inline float blink_program_init(PIO pio, uint sm, uint offset, uint pin, float blink_hz) {
+    // Hand the pin over to this PIO block and make it an output
+    pio_gpio_init(pio, pin);
+    pio_sm_set_consecutive_pindirs(pio, sm, pin, 1, true);
+
+    pio_sm_config c = blink_program_get_default_config(offset);
+
+    // 'set pins' drives 1 pin, starting at 'pin'
+    sm_config_set_set_pins(&c, pin, 1);
+
+    // PIO clock = system clock / divider. Max divider is 65535 + 255/256.
+    float div = (float)clock_get_hz(clk_sys) / (blink_hz * blink_CYCLES_PER_BLINK);
+    sm_config_set_clkdiv(&c, div);
+
+    pio_sm_init(pio, sm, offset, &c);
+    pio_sm_set_enabled(pio, sm, true);
+    return div;
+}
+%}
