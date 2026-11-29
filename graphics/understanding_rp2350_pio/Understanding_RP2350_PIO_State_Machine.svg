@@ -1,0 +1,104 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="480" viewBox="0 0 1000 480" font-family="Noto Sans, DejaVu Sans, sans-serif">
+<defs>
+<marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#475569"/></marker>
+<style>
+.t{font-size:15px;font-weight:600;fill:#0f172a}
+.s{font-size:12.5px;fill:#334155}
+.m{font-family:DejaVu Sans Mono, monospace;font-size:12.5px;fill:#1d4ed8}
+.h{font-size:13px;font-weight:700;fill:#64748b;letter-spacing:1px}
+.l{stroke:#475569;stroke-width:2;fill:none}
+.box{fill:#f1f5f9;stroke:#94a3b8;stroke-width:1.5}
+.reg{fill:#ffffff;stroke:#3b82f6;stroke-width:1.5}
+.fifo{fill:#dcfce7;stroke:#16a34a;stroke-width:1.5}
+.mem{fill:#fef3c7;stroke:#d97706;stroke-width:1.5}
+</style>
+</defs>
+<rect width="1000" height="480" fill="#ffffff"/>
+<text x="500" y="28" text-anchor="middle" style="font-size:19px;font-weight:700;fill:#0f172a">Inside one PIO state machine</text>
+<g class="h" text-anchor="middle">
+<text x="80" y="62">CPU / DMA</text><text x="215" y="62">FIFOS</text><text x="540" y="62">STATE MACHINE</text><text x="905" y="62">PINS</text>
+</g>
+<line x1="20" y1="72" x2="980" y2="72" stroke="#e2e8f0" stroke-width="1.5"/>
+
+<!-- CPU -->
+<rect x="25" y="95" width="110" height="345" rx="10" class="box"/>
+<text x="80" y="255" text-anchor="middle" class="t">CPU</text>
+<text x="80" y="275" text-anchor="middle" class="s">or DMA</text>
+
+<!-- FIFOs -->
+<g>
+<rect x="165" y="110" width="100" height="90" rx="6" class="fifo"/>
+<text x="215" y="132" text-anchor="middle" class="t">TX FIFO</text>
+<rect x="180" y="142" width="16" height="44" fill="#fff" stroke="#16a34a"/><rect x="199" y="142" width="16" height="44" fill="#fff" stroke="#16a34a"/><rect x="218" y="142" width="16" height="44" fill="#fff" stroke="#16a34a"/><rect x="237" y="142" width="16" height="44" fill="#fff" stroke="#16a34a"/>
+<text x="215" y="218" text-anchor="middle" class="s">4 × 32 bit</text>
+</g>
+<g>
+<rect x="165" y="335" width="100" height="90" rx="6" class="fifo"/>
+<text x="215" y="357" text-anchor="middle" class="t">RX FIFO</text>
+<rect x="180" y="367" width="16" height="44" fill="#fff" stroke="#16a34a"/><rect x="199" y="367" width="16" height="44" fill="#fff" stroke="#16a34a"/><rect x="218" y="367" width="16" height="44" fill="#fff" stroke="#16a34a"/><rect x="237" y="367" width="16" height="44" fill="#fff" stroke="#16a34a"/>
+<text x="215" y="320" text-anchor="middle" class="s">4 × 32 bit</text>
+</g>
+<line x1="135" y1="155" x2="163" y2="155" class="l" marker-end="url(#a)"/>
+<line x1="165" y1="380" x2="137" y2="380" class="l" marker-end="url(#a)"/>
+
+<!-- state machine frame -->
+<rect x="310" y="90" width="460" height="355" rx="12" fill="#eff6ff" stroke="#3b82f6" stroke-width="1.5"/>
+
+<!-- OSR -->
+<rect x="340" y="120" width="220" height="64" rx="6" class="reg"/>
+<text x="450" y="146" text-anchor="middle" class="t">OSR</text>
+<text x="450" y="166" text-anchor="middle" class="s">output shift register</text>
+<line x1="265" y1="155" x2="338" y2="155" class="l" marker-end="url(#a)"/>
+<text x="301" y="146" text-anchor="middle" class="m">pull</text>
+
+<!-- ISR -->
+<rect x="340" y="350" width="220" height="64" rx="6" class="reg"/>
+<text x="450" y="376" text-anchor="middle" class="t">ISR</text>
+<text x="450" y="396" text-anchor="middle" class="s">input shift register</text>
+<line x1="338" y1="380" x2="267" y2="380" class="l" marker-end="url(#a)"/>
+<text x="301" y="371" text-anchor="middle" class="m">push</text>
+
+<!-- X Y PC -->
+<rect x="340" y="215" width="66" height="50" rx="6" class="reg"/><text x="373" y="237" text-anchor="middle" class="t">X</text><text x="373" y="255" text-anchor="middle" class="s">scratch</text>
+<rect x="417" y="215" width="66" height="50" rx="6" class="reg"/><text x="450" y="237" text-anchor="middle" class="t">Y</text><text x="450" y="255" text-anchor="middle" class="s">scratch</text>
+<rect x="494" y="215" width="66" height="50" rx="6" class="reg"/><text x="527" y="237" text-anchor="middle" class="t">PC</text><text x="527" y="255" text-anchor="middle" class="s">counter</text>
+
+<!-- program + clock -->
+<rect x="590" y="120" width="160" height="110" rx="6" class="mem"/>
+<text x="670" y="146" text-anchor="middle" class="t">Program</text>
+<text x="670" y="166" text-anchor="middle" class="s">32 instructions,</text>
+<text x="670" y="184" text-anchor="middle" class="s">shared with the</text>
+<text x="670" y="202" text-anchor="middle" class="s">other 3 SMs</text>
+<rect x="590" y="250" width="160" height="80" rx="6" class="box"/>
+<text x="670" y="276" text-anchor="middle" class="t">Clock divider</text>
+<text x="670" y="296" text-anchor="middle" class="s">clk_sys ÷ 1 ... 65536</text>
+<text x="670" y="314" text-anchor="middle" class="s">1 instruction / cycle</text>
+
+<!-- pins -->
+<rect x="840" y="95" width="135" height="345" rx="10" class="box"/>
+<text x="907" y="125" text-anchor="middle" class="t">GPIO</text>
+<g fill="#ffffff" stroke="#94a3b8">
+<rect x="860" y="140" width="95" height="16" rx="3"/><rect x="860" y="162" width="95" height="16" rx="3"/><rect x="860" y="184" width="95" height="16" rx="3"/><rect x="860" y="206" width="95" height="16" rx="3"/>
+<rect x="860" y="320" width="95" height="16" rx="3"/><rect x="860" y="342" width="95" height="16" rx="3"/><rect x="860" y="364" width="95" height="16" rx="3"/><rect x="860" y="386" width="95" height="16" rx="3"/>
+</g>
+<text x="907" y="270" text-anchor="middle" class="s">outputs above,</text>
+<text x="907" y="288" text-anchor="middle" class="s">inputs below</text>
+
+<!-- OSR to pins -->
+<path d="M560,140 L575,140 L575,100 L800,100 L800,155 L838,155" class="l" marker-end="url(#a)"/>
+<text x="690" y="114" text-anchor="middle" class="m">out pins</text>
+<!-- set / side-set -->
+<path d="M750,215 L815,215 L815,190 L838,190" class="l" marker-end="url(#a)"/>
+<text x="805" y="240" text-anchor="middle" class="m">set,</text>
+<text x="805" y="256" text-anchor="middle" class="m">side-set</text>
+<!-- pins to ISR -->
+<path d="M840,380 L800,380 L800,430 L575,430 L575,400 L562,400" class="l" marker-end="url(#a)"/>
+<text x="690" y="424" text-anchor="middle" class="m">in pins</text>
+<!-- out/in x,y -->
+<line x1="400" y1="184" x2="400" y2="213" class="l" marker-end="url(#a)"/>
+<text x="406" y="203" class="m">out x</text>
+<line x1="373" y1="265" x2="373" y2="348" class="l" marker-end="url(#a)"/>
+<text x="380" y="330" class="m">in x</text>
+
+<text x="500" y="470" text-anchor="middle" class="s">Autopull/autopush can do the pull and push automatically after a set number of bits have been shifted.</text>
+</svg>

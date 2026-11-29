@@ -1,0 +1,108 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="430" viewBox="0 0 1000 430" font-family="Noto Sans, DejaVu Sans, sans-serif">
+<defs>
+<marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#475569"/></marker>
+<style>
+.t{font-size:15px;font-weight:600;fill:#0f172a}
+.s{font-size:12.5px;fill:#334155}
+.m{font-family:DejaVu Sans Mono, monospace;font-size:12px;fill:#1d4ed8}
+.h{font-size:13px;font-weight:700;fill:#64748b;letter-spacing:1px}
+.l{stroke:#475569;stroke-width:1.5;fill:none}
+</style>
+</defs>
+<rect width="1000" height="430" fill="#ffffff"/>
+<text x="500" y="28" text-anchor="middle" style="font-size:19px;font-weight:700;fill:#0f172a">pio_1_blink: one blink is 2052 PIO clock cycles</text>
+
+<text x="25" y="125" class="t">LED</text><text x="25" y="143" class="s">GPIO 37</text>
+<text x="128" y="124" text-anchor="end" class="s">1</text><text x="128" y="204" text-anchor="end" class="s">0</text>
+<path d="M135,200 L150,200 L150,120 L540,120 L540,200 L930,200 L930,120 L960,120" stroke="#2563eb" stroke-width="3" fill="none"/>
+<rect x="150" y="120" width="390" height="80" fill="#2563eb" fill-opacity="0.07"/>
+<line x1="152" y1="95" x2="538" y2="95" class="l" marker-start="url(#a)" marker-end="url(#a)"/>
+<line x1="150" y1="85" x2="150" y2="115" stroke="#94a3b8" stroke-dasharray="3,3"/><line x1="540" y1="85" x2="540" y2="115" stroke="#94a3b8" stroke-dasharray="3,3"/>
+<rect x="290.0" y="86" width="110" height="18" fill="#fff"/><text x="345.0" y="100" text-anchor="middle" class="t" style="font-size:13.5px">1026 cycles</text>
+<line x1="542" y1="95" x2="928" y2="95" class="l" marker-start="url(#a)" marker-end="url(#a)"/>
+<line x1="540" y1="85" x2="540" y2="115" stroke="#94a3b8" stroke-dasharray="3,3"/><line x1="930" y1="85" x2="930" y2="115" stroke="#94a3b8" stroke-dasharray="3,3"/>
+<rect x="680.0" y="86" width="110" height="18" fill="#fff"/><text x="735.0" y="100" text-anchor="middle" class="t" style="font-size:13.5px">1026 cycles</text>
+<text x="345" y="165" text-anchor="middle" class="s">LED on</text><text x="735" y="185" text-anchor="middle" class="s">LED off</text>
+<rect x="150" y="225" width="95" height="52" fill="#fef3c7" stroke="#d97706" stroke-width="1.2"/>
+<text x="197.5" y="246" text-anchor="middle" class="m">set pins, 1</text><text x="197.5" y="266" text-anchor="middle" class="s">1 cycle</text>
+<rect x="245" y="225" width="95" height="52" fill="#fef3c7" stroke="#d97706" stroke-width="1.2"/>
+<text x="292.5" y="246" text-anchor="middle" class="m">set x, 31</text><text x="292.5" y="266" text-anchor="middle" class="s">1 cycle</text>
+<rect x="340" y="225" width="200" height="52" fill="#dbeafe" stroke="#3b82f6" stroke-width="1.2"/>
+<text x="440.0" y="246" text-anchor="middle" class="m">jmp x-- [31]</text><text x="440.0" y="266" text-anchor="middle" class="s">32 rounds × 32 = 1024</text>
+<rect x="540" y="225" width="95" height="52" fill="#fef3c7" stroke="#d97706" stroke-width="1.2"/>
+<text x="587.5" y="246" text-anchor="middle" class="m">set pins, 0</text><text x="587.5" y="266" text-anchor="middle" class="s">1 cycle</text>
+<rect x="635" y="225" width="95" height="52" fill="#fef3c7" stroke="#d97706" stroke-width="1.2"/>
+<text x="682.5" y="246" text-anchor="middle" class="m">set x, 31</text><text x="682.5" y="266" text-anchor="middle" class="s">1 cycle</text>
+<rect x="730" y="225" width="200" height="52" fill="#dbeafe" stroke="#3b82f6" stroke-width="1.2"/>
+<text x="830.0" y="246" text-anchor="middle" class="m">jmp x-- [31]</text><text x="830.0" y="266" text-anchor="middle" class="s">32 rounds × 32 = 1024</text>
+<line x1="346.2" y1="277" x2="346.2" y2="270" stroke="#3b82f6" stroke-width="1"/>
+<line x1="352.5" y1="277" x2="352.5" y2="270" stroke="#3b82f6" stroke-width="1"/>
+<line x1="358.8" y1="277" x2="358.8" y2="270" stroke="#3b82f6" stroke-width="1"/>
+<line x1="365.0" y1="277" x2="365.0" y2="270" stroke="#3b82f6" stroke-width="1"/>
+<line x1="371.2" y1="277" x2="371.2" y2="270" stroke="#3b82f6" stroke-width="1"/>
+<line x1="377.5" y1="277" x2="377.5" y2="270" stroke="#3b82f6" stroke-width="1"/>
+<line x1="383.8" y1="277" x2="383.8" y2="270" stroke="#3b82f6" stroke-width="1"/>
+<line x1="390.0" y1="277" x2="390.0" y2="270" stroke="#3b82f6" stroke-width="1"/>
+<line x1="396.2" y1="277" x2="396.2" y2="270" stroke="#3b82f6" stroke-width="1"/>
+<line x1="402.5" y1="277" x2="402.5" y2="270" stroke="#3b82f6" stroke-width="1"/>
+<line x1="408.8" y1="277" x2="408.8" y2="270" stroke="#3b82f6" stroke-width="1"/>
+<line x1="415.0" y1="277" x2="415.0" y2="270" stroke="#3b82f6" stroke-width="1"/>
+<line x1="421.2" y1="277" x2="421.2" y2="270" stroke="#3b82f6" stroke-width="1"/>
+<line x1="427.5" y1="277" x2="427.5" y2="270" stroke="#3b82f6" stroke-width="1"/>
+<line x1="433.8" y1="277" x2="433.8" y2="270" stroke="#3b82f6" stroke-width="1"/>
+<line x1="440.0" y1="277" x2="440.0" y2="270" stroke="#3b82f6" stroke-width="1"/>
+<line x1="446.2" y1="277" x2="446.2" y2="270" stroke="#3b82f6" stroke-width="1"/>
+<line x1="452.5" y1="277" x2="452.5" y2="270" stroke="#3b82f6" stroke-width="1"/>
+<line x1="458.8" y1="277" x2="458.8" y2="270" stroke="#3b82f6" stroke-width="1"/>
+<line x1="465.0" y1="277" x2="465.0" y2="270" stroke="#3b82f6" stroke-width="1"/>
+<line x1="471.2" y1="277" x2="471.2" y2="270" stroke="#3b82f6" stroke-width="1"/>
+<line x1="477.5" y1="277" x2="477.5" y2="270" stroke="#3b82f6" stroke-width="1"/>
+<line x1="483.8" y1="277" x2="483.8" y2="270" stroke="#3b82f6" stroke-width="1"/>
+<line x1="490.0" y1="277" x2="490.0" y2="270" stroke="#3b82f6" stroke-width="1"/>
+<line x1="496.2" y1="277" x2="496.2" y2="270" stroke="#3b82f6" stroke-width="1"/>
+<line x1="502.5" y1="277" x2="502.5" y2="270" stroke="#3b82f6" stroke-width="1"/>
+<line x1="508.8" y1="277" x2="508.8" y2="270" stroke="#3b82f6" stroke-width="1"/>
+<line x1="515.0" y1="277" x2="515.0" y2="270" stroke="#3b82f6" stroke-width="1"/>
+<line x1="521.2" y1="277" x2="521.2" y2="270" stroke="#3b82f6" stroke-width="1"/>
+<line x1="527.5" y1="277" x2="527.5" y2="270" stroke="#3b82f6" stroke-width="1"/>
+<line x1="533.8" y1="277" x2="533.8" y2="270" stroke="#3b82f6" stroke-width="1"/>
+<line x1="736.2" y1="277" x2="736.2" y2="270" stroke="#3b82f6" stroke-width="1"/>
+<line x1="742.5" y1="277" x2="742.5" y2="270" stroke="#3b82f6" stroke-width="1"/>
+<line x1="748.8" y1="277" x2="748.8" y2="270" stroke="#3b82f6" stroke-width="1"/>
+<line x1="755.0" y1="277" x2="755.0" y2="270" stroke="#3b82f6" stroke-width="1"/>
+<line x1="761.2" y1="277" x2="761.2" y2="270" stroke="#3b82f6" stroke-width="1"/>
+<line x1="767.5" y1="277" x2="767.5" y2="270" stroke="#3b82f6" stroke-width="1"/>
+<line x1="773.8" y1="277" x2="773.8" y2="270" stroke="#3b82f6" stroke-width="1"/>
+<line x1="780.0" y1="277" x2="780.0" y2="270" stroke="#3b82f6" stroke-width="1"/>
+<line x1="786.2" y1="277" x2="786.2" y2="270" stroke="#3b82f6" stroke-width="1"/>
+<line x1="792.5" y1="277" x2="792.5" y2="270" stroke="#3b82f6" stroke-width="1"/>
+<line x1="798.8" y1="277" x2="798.8" y2="270" stroke="#3b82f6" stroke-width="1"/>
+<line x1="805.0" y1="277" x2="805.0" y2="270" stroke="#3b82f6" stroke-width="1"/>
+<line x1="811.2" y1="277" x2="811.2" y2="270" stroke="#3b82f6" stroke-width="1"/>
+<line x1="817.5" y1="277" x2="817.5" y2="270" stroke="#3b82f6" stroke-width="1"/>
+<line x1="823.8" y1="277" x2="823.8" y2="270" stroke="#3b82f6" stroke-width="1"/>
+<line x1="830.0" y1="277" x2="830.0" y2="270" stroke="#3b82f6" stroke-width="1"/>
+<line x1="836.2" y1="277" x2="836.2" y2="270" stroke="#3b82f6" stroke-width="1"/>
+<line x1="842.5" y1="277" x2="842.5" y2="270" stroke="#3b82f6" stroke-width="1"/>
+<line x1="848.8" y1="277" x2="848.8" y2="270" stroke="#3b82f6" stroke-width="1"/>
+<line x1="855.0" y1="277" x2="855.0" y2="270" stroke="#3b82f6" stroke-width="1"/>
+<line x1="861.2" y1="277" x2="861.2" y2="270" stroke="#3b82f6" stroke-width="1"/>
+<line x1="867.5" y1="277" x2="867.5" y2="270" stroke="#3b82f6" stroke-width="1"/>
+<line x1="873.8" y1="277" x2="873.8" y2="270" stroke="#3b82f6" stroke-width="1"/>
+<line x1="880.0" y1="277" x2="880.0" y2="270" stroke="#3b82f6" stroke-width="1"/>
+<line x1="886.2" y1="277" x2="886.2" y2="270" stroke="#3b82f6" stroke-width="1"/>
+<line x1="892.5" y1="277" x2="892.5" y2="270" stroke="#3b82f6" stroke-width="1"/>
+<line x1="898.8" y1="277" x2="898.8" y2="270" stroke="#3b82f6" stroke-width="1"/>
+<line x1="905.0" y1="277" x2="905.0" y2="270" stroke="#3b82f6" stroke-width="1"/>
+<line x1="911.2" y1="277" x2="911.2" y2="270" stroke="#3b82f6" stroke-width="1"/>
+<line x1="917.5" y1="277" x2="917.5" y2="270" stroke="#3b82f6" stroke-width="1"/>
+<line x1="923.8" y1="277" x2="923.8" y2="270" stroke="#3b82f6" stroke-width="1"/>
+<text x="25" y="248" class="t">PIO</text><text x="25" y="266" class="s">program</text>
+<text x="540" y="296" text-anchor="middle" class="s" style="font-style:italic;fill:#64748b">Not to scale: each set instruction is 1 cycle, the jmp loop 1024.</text>
+<line x1="152" y1="322" x2="928" y2="322" class="l" marker-start="url(#a)" marker-end="url(#a)"/>
+<line x1="150" y1="310" x2="150" y2="334" stroke="#94a3b8"/><line x1="930" y1="310" x2="930" y2="334" stroke="#94a3b8"/>
+<rect x="440" y="313" width="200" height="18" fill="#fff"/><text x="540" y="327" text-anchor="middle" class="t" style="font-size:13.5px">2052 cycles = 1 blink</text>
+<rect x="150" y="355" width="780" height="54" rx="8" fill="#f1f5f9" stroke="#94a3b8" stroke-width="1.2"/>
+<text x="540" y="378" text-anchor="middle" class="s">clk_sys 150 MHz ÷ divider 36549.71 = PIO clock 4104 Hz</text>
+<text x="540" y="398" text-anchor="middle" class="s">4104 Hz ÷ 2052 cycles = 2.00 blinks per second</text>
+</svg>

@@ -1,0 +1,88 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="330" viewBox="0 0 1000 330" font-family="Noto Sans, DejaVu Sans, sans-serif">
+<defs>
+<marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#475569"/></marker>
+<style>
+.t{font-size:15px;font-weight:600;fill:#0f172a}
+.s{font-size:12.5px;fill:#334155}
+.m{font-family:DejaVu Sans Mono, monospace;font-size:12px;fill:#1d4ed8}
+.h{font-size:13px;font-weight:700;fill:#64748b;letter-spacing:1px}
+.l{stroke:#475569;stroke-width:1.5;fill:none}
+</style>
+</defs>
+<rect width="1000" height="330" fill="#ffffff"/>
+<text x="500" y="28" text-anchor="middle" style="font-size:19px;font-weight:700;fill:#0f172a">The GPIO base: each PIO block sees 32 of the 48 GPIOs</text>
+
+<rect x="56.0" y="150" width="16.5" height="34" rx="2" fill="#ffffff" stroke="#94a3b8" stroke-width="1"/>
+<text x="64.2" y="172" text-anchor="middle" style="font-size:10px;fill:#334155">0</text>
+<rect x="74.5" y="150" width="16.5" height="34" rx="2" fill="#ffffff" stroke="#94a3b8" stroke-width="1"/>
+<rect x="93.0" y="150" width="16.5" height="34" rx="2" fill="#ffffff" stroke="#94a3b8" stroke-width="1"/>
+<rect x="111.5" y="150" width="16.5" height="34" rx="2" fill="#ffffff" stroke="#94a3b8" stroke-width="1"/>
+<rect x="130.0" y="150" width="16.5" height="34" rx="2" fill="#ffffff" stroke="#94a3b8" stroke-width="1"/>
+<text x="138.2" y="172" text-anchor="middle" style="font-size:10px;fill:#334155">4</text>
+<rect x="148.5" y="150" width="16.5" height="34" rx="2" fill="#ffffff" stroke="#94a3b8" stroke-width="1"/>
+<rect x="167.0" y="150" width="16.5" height="34" rx="2" fill="#ffffff" stroke="#94a3b8" stroke-width="1"/>
+<rect x="185.5" y="150" width="16.5" height="34" rx="2" fill="#ffffff" stroke="#94a3b8" stroke-width="1"/>
+<rect x="204.0" y="150" width="16.5" height="34" rx="2" fill="#ffffff" stroke="#94a3b8" stroke-width="1"/>
+<text x="212.2" y="172" text-anchor="middle" style="font-size:10px;fill:#334155">8</text>
+<rect x="222.5" y="150" width="16.5" height="34" rx="2" fill="#ffffff" stroke="#94a3b8" stroke-width="1"/>
+<rect x="241.0" y="150" width="16.5" height="34" rx="2" fill="#ffffff" stroke="#94a3b8" stroke-width="1"/>
+<rect x="259.5" y="150" width="16.5" height="34" rx="2" fill="#ffffff" stroke="#94a3b8" stroke-width="1"/>
+<rect x="278.0" y="150" width="16.5" height="34" rx="2" fill="#ffffff" stroke="#94a3b8" stroke-width="1"/>
+<text x="286.2" y="172" text-anchor="middle" style="font-size:10px;fill:#334155">12</text>
+<rect x="296.5" y="150" width="16.5" height="34" rx="2" fill="#ffffff" stroke="#94a3b8" stroke-width="1"/>
+<rect x="315.0" y="150" width="16.5" height="34" rx="2" fill="#ffffff" stroke="#94a3b8" stroke-width="1"/>
+<rect x="333.5" y="150" width="16.5" height="34" rx="2" fill="#ffffff" stroke="#94a3b8" stroke-width="1"/>
+<rect x="352.0" y="150" width="16.5" height="34" rx="2" fill="#ffffff" stroke="#94a3b8" stroke-width="1"/>
+<text x="360.2" y="172" text-anchor="middle" style="font-size:10px;fill:#334155">16</text>
+<rect x="370.5" y="150" width="16.5" height="34" rx="2" fill="#ffffff" stroke="#94a3b8" stroke-width="1"/>
+<rect x="389.0" y="150" width="16.5" height="34" rx="2" fill="#ffffff" stroke="#94a3b8" stroke-width="1"/>
+<rect x="407.5" y="150" width="16.5" height="34" rx="2" fill="#ffffff" stroke="#94a3b8" stroke-width="1"/>
+<rect x="426.0" y="150" width="16.5" height="34" rx="2" fill="#ffffff" stroke="#94a3b8" stroke-width="1"/>
+<text x="434.2" y="172" text-anchor="middle" style="font-size:10px;fill:#334155">20</text>
+<rect x="444.5" y="150" width="16.5" height="34" rx="2" fill="#ffffff" stroke="#94a3b8" stroke-width="1"/>
+<rect x="463.0" y="150" width="16.5" height="34" rx="2" fill="#ffffff" stroke="#94a3b8" stroke-width="1"/>
+<rect x="481.5" y="150" width="16.5" height="34" rx="2" fill="#ffffff" stroke="#94a3b8" stroke-width="1"/>
+<rect x="500.0" y="150" width="16.5" height="34" rx="2" fill="#ffffff" stroke="#94a3b8" stroke-width="1"/>
+<text x="508.2" y="172" text-anchor="middle" style="font-size:10px;fill:#334155">24</text>
+<rect x="518.5" y="150" width="16.5" height="34" rx="2" fill="#ffffff" stroke="#94a3b8" stroke-width="1"/>
+<rect x="537.0" y="150" width="16.5" height="34" rx="2" fill="#ffffff" stroke="#94a3b8" stroke-width="1"/>
+<rect x="555.5" y="150" width="16.5" height="34" rx="2" fill="#ffffff" stroke="#94a3b8" stroke-width="1"/>
+<rect x="574.0" y="150" width="16.5" height="34" rx="2" fill="#ffffff" stroke="#94a3b8" stroke-width="1"/>
+<text x="582.2" y="172" text-anchor="middle" style="font-size:10px;fill:#334155">28</text>
+<rect x="592.5" y="150" width="16.5" height="34" rx="2" fill="#ffffff" stroke="#94a3b8" stroke-width="1"/>
+<text x="600.8" y="172" text-anchor="middle" style="font-size:10px;fill:#334155">29</text>
+<rect x="611.0" y="150" width="16.5" height="34" rx="2" fill="#ffffff" stroke="#94a3b8" stroke-width="1"/>
+<rect x="629.5" y="150" width="16.5" height="34" rx="2" fill="#ffffff" stroke="#94a3b8" stroke-width="1"/>
+<rect x="648.0" y="150" width="16.5" height="34" rx="2" fill="#ffffff" stroke="#94a3b8" stroke-width="1"/>
+<text x="656.2" y="172" text-anchor="middle" style="font-size:10px;fill:#334155">32</text>
+<rect x="666.5" y="150" width="16.5" height="34" rx="2" fill="#ffffff" stroke="#94a3b8" stroke-width="1"/>
+<rect x="685.0" y="150" width="16.5" height="34" rx="2" fill="#ffffff" stroke="#94a3b8" stroke-width="1"/>
+<rect x="703.5" y="150" width="16.5" height="34" rx="2" fill="#ffffff" stroke="#94a3b8" stroke-width="1"/>
+<rect x="722.0" y="150" width="16.5" height="34" rx="2" fill="#ffffff" stroke="#94a3b8" stroke-width="1"/>
+<text x="730.2" y="172" text-anchor="middle" style="font-size:10px;fill:#334155">36</text>
+<rect x="740.5" y="150" width="16.5" height="34" rx="2" fill="#fed7aa" stroke="#ea580c" stroke-width="1.8"/>
+<text x="748.8" y="172" text-anchor="middle" style="font-size:10px;fill:#334155">37</text>
+<rect x="759.0" y="150" width="16.5" height="34" rx="2" fill="#ffffff" stroke="#94a3b8" stroke-width="1"/>
+<rect x="777.5" y="150" width="16.5" height="34" rx="2" fill="#ffffff" stroke="#94a3b8" stroke-width="1"/>
+<rect x="796.0" y="150" width="16.5" height="34" rx="2" fill="#ffffff" stroke="#94a3b8" stroke-width="1"/>
+<text x="804.2" y="172" text-anchor="middle" style="font-size:10px;fill:#334155">40</text>
+<rect x="814.5" y="150" width="16.5" height="34" rx="2" fill="#ffffff" stroke="#94a3b8" stroke-width="1"/>
+<rect x="833.0" y="150" width="16.5" height="34" rx="2" fill="#ffffff" stroke="#94a3b8" stroke-width="1"/>
+<rect x="851.5" y="150" width="16.5" height="34" rx="2" fill="#ffffff" stroke="#94a3b8" stroke-width="1"/>
+<rect x="870.0" y="150" width="16.5" height="34" rx="2" fill="#ffffff" stroke="#94a3b8" stroke-width="1"/>
+<text x="878.2" y="172" text-anchor="middle" style="font-size:10px;fill:#334155">44</text>
+<rect x="888.5" y="150" width="16.5" height="34" rx="2" fill="#ffffff" stroke="#94a3b8" stroke-width="1"/>
+<rect x="907.0" y="150" width="16.5" height="34" rx="2" fill="#ffffff" stroke="#94a3b8" stroke-width="1"/>
+<rect x="925.5" y="150" width="16.5" height="34" rx="2" fill="#ffffff" stroke="#94a3b8" stroke-width="1"/>
+<text x="933.8" y="172" text-anchor="middle" style="font-size:10px;fill:#334155">47</text>
+<path d="M56.0,140 L56.0,128 L646.0,128 L646.0,140" stroke="#2563eb" stroke-width="2.5" fill="none"/>
+<text x="351.0" y="118" text-anchor="middle" class="t" style="fill:#1d4ed8">GPIO base 0: GPIO 0-31 (default)</text>
+<path d="M352.0,194 L352.0,206 L942.0,206 L942.0,194" stroke="#16a34a" stroke-width="2.5" fill="none"/>
+<text x="647.0" y="226" text-anchor="middle" class="t" style="fill:#15803d">GPIO base 16: GPIO 16-47</text>
+<line x1="748.8" y1="85" x2="748.8" y2="146" stroke="#ea580c" stroke-width="2" marker-end="url(#a)"/>
+<text x="748.8" y="78" text-anchor="middle" class="t" style="fill:#c2410c">LED on GPIO 37</text>
+<line x1="610.0" y1="240" x2="610.0" y2="186" stroke="#64748b" stroke-dasharray="4,3"/>
+<text x="604.0" y="254" text-anchor="end" class="s">RP2350A has GPIO 0-29 only</text>
+<text x="500" y="284" text-anchor="middle" class="s">The base is set per block, so all 4 state machines in a block share the same 32-pin window.</text>
+<text x="500" y="304" text-anchor="middle" class="s">GPIO 37 is only reachable from a block with base 16: pio_1_blink lets the SDK pick one and set it.</text>
+</svg>
