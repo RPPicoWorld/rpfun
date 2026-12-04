@@ -1,0 +1,67 @@
+; PIO lesson 1 (extended): slow blink an LED without the CPU.
+;
+; Every instruction takes 1 PIO clock cycle. The number in [ ] adds
+; extra idle cycles after the instruction (0 to 31), so "jmp ... [31]" takes
+; 32 cycles in total.
+;
+; One half period (LED on, or LED off):
+;   set pins, 1/0      1 cycle
+;   set y, 31          1 cycle
+;   Outer loop (32 iterations of y):
+;     set x, 31        1 cycle
+;     jmp x-- [31]     32 iterations x 32 cycles = 1024 cycles
+;     jmp y--          1 cycle
+;     (each outer pass = 1 + 1024 + 1 = 1026 cycles)
+;   32 outer passes x 1026 cycles = 32,832 cycles
+;   ------------------------------------------------
+;   total              32,834 cycles per half period
+;
+; A full blink (on + off) is therefore 65,668 PIO clock cycles.
+
+.program blink
+
+.define public CYCLES_PER_BLINK 65668
+
+.wrap_target
+    set pins, 1             ; LED on
+    set y, 31               ; outer loop counter: 31..0 = 32 rounds
+on_outer:
+    set x, 31               ; inner loop counter: 31..0 = 32 rounds
+on_inner:
+    jmp x-- on_inner [31]
+    jmp y-- on_outer
+
+    set pins, 0             ; LED off
+    set y, 31
+off_outer:
+    set x, 31
+off_inner:
+    jmp x-- off_inner [31]
+    jmp y-- off_outer
+.wrap                       ; jump back to .wrap_target for free (0 cycles)
+
+% c-sdk {
+#include "hardware/clocks.h"
+
+// Configure state machine 'sm' to run the blink program from 'offset' on 'pin',
+// blinking 'blink_hz' times per second. Returns the clock divider used.
+static inline float blink_program_init(PIO pio, uint sm, uint offset, uint pin, float blink_hz) {
+    // Hand the pin over to this PIO block and make it an output
+    pio_gpio_init(pio, pin);
+    pio_sm_set_consecutive_pindirs(pio, sm, pin, 1, true);
+
+    pio_sm_config c = blink_program_get_default_config(offset);
+
+    // 'set pins' drives 1 pin, starting at 'pin'
+    sm_config_set_set_pins(&c, pin, 1);
+
+    // PIO clock = system clock / divider. Max divider is 65535 + 255/256.
+    // With 65668 cycles/blink at 150 MHz, minimum blink_hz is ~0.0348 Hz (~28.7s period).
+    float div = (float)clock_get_hz(clk_sys) / (blink_hz * blink_CYCLES_PER_BLINK);
+    sm_config_set_clkdiv(&c, div);
+
+    pio_sm_init(pio, sm, offset, &c);
+    pio_sm_set_enabled(pio, sm, true);
+    return div;
+}
+%}

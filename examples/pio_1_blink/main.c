@@ -23,10 +23,10 @@
 #include <stdint.h>
 #include <stdio.h>
 
-#include "blink.pio.h" // Generated from blink.pio by pioasm
+#include "blink2.pio.h" // Generated from blink.pio by pioasm
 
 #ifndef BLINK_HZ
-#define BLINK_HZ 2.0f // Full blinks (on + off) per second
+#define BLINK_HZ 0.5f // Full blinks (on + off) per second
 #endif
 
 #ifndef TICK_DELAY
@@ -79,8 +79,7 @@ int main() {
 
     printf("PIO%u, state machine %u, program at offset %u (%u instructions)\n", PIO_NUM(pio), sm, offset, blink_program.length);
     printf("GPIO base: %u, LED on GPIO %u\n", pio_get_gpio_base(pio), PICO_DEFAULT_LED_PIN);
-    printf("Clock divider: %.2f -> PIO clock %.1f Hz -> blink %.2f Hz\n", div, clock_get_hz(clk_sys) / div,
-           clock_get_hz(clk_sys) / div / blink_CYCLES_PER_BLINK);
+    printf("Clock divider: %.2f -> PIO clock %.1f Hz -> blink %.2f Hz\n", div, clock_get_hz(clk_sys) / div, clock_get_hz(clk_sys) / div / blink_CYCLES_PER_BLINK);
 
     uint32_t now, loop_cnt = 0, next_tick = TICK_DELAY;
 
@@ -90,7 +89,7 @@ int main() {
         now = systick;
 
         if (now >= next_tick) {
-            printf("Core 0 tick %lu (loop = %lu)\n", now, loop_cnt);
+            printf("Core 0 tick %lu (loop = %lu)\n", now / 1000, loop_cnt);
             loop_cnt = 0;
             next_tick = now + TICK_DELAY;
         }

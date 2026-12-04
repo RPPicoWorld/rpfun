@@ -12,6 +12,29 @@
 ;   total        1026 cycles
 ;
 ; A full blink (on + off) is therefore 2052 PIO clock cycles.
+;
+; Why this program can not blink as slowly as 1 Hz:
+;
+;   blink rate = clk_sys / (clock divider x 2052)
+;
+; The only way to slow the blink down is a bigger clock divider, and the
+; divider has a 16 bit integer part, so it tops out at 65535 + 255/256
+; (just under 65536). At the default clk_sys of 150 MHz the slowest blink is:
+;
+;   150,000,000 / (65536 x 2052) = 1.115 Hz
+;
+; 1 Hz would need a divider of 150,000,000 / 2052 = 73,099, which does not
+; fit in 16 bits. The SDK does not catch this (its parameter checks are off
+; by default), so the integer part is simply cut down to 16 bits and the
+; LED blinks at some unrelated, faster rate instead of 1 Hz.
+;
+; A faster clk_sys makes it worse, not better: at 300 MHz the floor is 2.2 Hz.
+;
+; The fix is to burn more cycles per blink, not to divide the clock more.
+; We can't add more delay to a single instruction (31 is the maximum, the
+; delay field is only 5 bits) and X counts from at most 31 (set can only load
+; 5 bits), so the next step is a loop inside a loop: blink2.pio uses Y as an
+; outer counter, giving 65,668 cycles per blink and a floor of ~0.035 Hz.
 
 .program blink
 
