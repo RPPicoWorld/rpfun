@@ -31,7 +31,7 @@
 #endif
 
 #ifndef SQUARE_HZ
-#define SQUARE_HZ 100.0f // Requested output frequency
+#define SQUARE_HZ 10000.0f // Requested output frequency
 #endif
 
 #ifndef TICK_DELAY

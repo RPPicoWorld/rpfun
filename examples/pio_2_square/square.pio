@@ -2,8 +2,8 @@
 ;
 ; Lesson 1 drove the LED with "set pins", which costs a whole instruction
 ; every time the pin changes. Side-set changes a pin as a side effect of any
-; instruction, in the same cycle, for free. Here the pin is never written by
-; an instruction at all, the side-set on every instruction does all the work.
+; instruction, in the same cycle, for free. Here the instructions themselves
+; do nothing at all (nop), the side-set does all the work.
 ;
 ; Side-set and delay share one 5-bit field in every instruction:
 ;
@@ -19,49 +19,59 @@
 ; and the delay can be at most 15. With ".side_set 1 opt" "side" may be
 ; left out, but that costs another bit and the delay drops to 7.
 ;
-; The fastest square wave is just "nop side 1" and "nop side 0": 2 cycles per
-; period, 75 MHz at 150 MHz, far beyond what a GPIO pad (or a cheap scope)
-; can keep up with. To get a range that ends at about 1 MHz, this program
-; spends 150 PIO cycles on each period, 75 high and 75 low.
+; Counting the cycles:
 ;
-; Every instruction takes 1 + 14 = 15 cycles. One half period (high or low):
-;
-;   set x, 3 side 1 [14]      15 cycles   pin high, loop counter 3, 2, 1, 0
-;   jmp x-- side 1 [14]       4 rounds x 15 = 60 cycles, pin stays high
+;   nop side 1 [DELAY]   1 + DELAY cycles   pin high
+;   nop side 0 [DELAY]   1 + DELAY cycles   pin low
+;   .wrap                0 cycles           back to the top for free
 ;   ------------------------------------------------
-;   total                     75 cycles = 5 x 15
+;   one period           2 x (1 + DELAY) cycles
 ;
-; The low half is the same with "side 0", so one period is 150 cycles and:
+; With DELAY = 4 that is 2 x 5 = 10 PIO clock cycles per period, so:
 ;
-;   frequency = clk_sys / (clock divider x 150)
+;   frequency = clk_sys / (clock divider x 10)
 ;
-; At 150 MHz a divider of 1 gives exactly 1 MHz, and the biggest divider
-; (65535 + 255/256) gives 15.26 Hz.
+; At 150 MHz and a divider of 1 that is 15 MHz; a divider of 15 gives 1 MHz.
 ;
-; Why the loop needs side-set too: with ".side_set 1" (not opt) every
-; instruction drives the pin, so the jmp in the high loop must say "side 1".
-; Without a "side" pioasm refuses to assemble it, and with "side 0" it would
-; pull the pin low in the middle of the high half.
+; Min and max frequency: the clock divider goes from 1 to 65535 + 255/256,
+; so the range of this program is set by the cycles per period alone:
 ;
-; Why .wrap matters: if the program ended with "jmp top" instead, the jump
-; would cost a cycle of its own and the low half would be longer than the
-; high half. .wrap jumps back to .wrap_target in the same cycle as the last
-; instruction, for free, so both halves are exactly 75 cycles and the duty
-; cycle is exactly 50 %.
+;   max = clk_sys / (1 x CYCLES_PER_PERIOD)
+;   min = clk_sys / ((65535 + 255/256) x CYCLES_PER_PERIOD)
+;
+; At 150 MHz:
+;
+;   DELAY   cycles/period   max (divider 1)   min (divider 65535 + 255/256)
+;   0       2               75 MHz            1144.41 Hz
+;   4       10              15 MHz             228.88 Hz   <- this program
+;   15      32              4.6875 MHz          71.53 Hz
+;
+; A request outside the range is clamped by square_program_init(), so asking
+; for 100 Hz gives 228.88 Hz. Lower frequencies need more cycles per period
+; than the delay can give, i.e. a loop (as in lesson 1). Note the upper end
+; is theory: a GPIO pad (and certainly a cheap scope) gives up long before
+; 75 MHz.
+;
+; Why .wrap matters here: if the program ended with "jmp top" instead, the
+; jump would cost a cycle (or need a side-set and delay of its own), and the
+; low half would be one cycle longer than the high half. .wrap jumps back to
+; .wrap_target in the same cycle as the last instruction, so both halves are
+; exactly 1 + DELAY cycles and the duty cycle is exactly 50 %.
+;
+; DELAY can be anything from 0 to 15 (max with one side-set pin). With 0 the
+; period is 2 cycles: 75 MHz at 150 MHz, the fastest square wave a state
+; machine can make.
 
 .program square
-.side_set 1                             ; 1 side-set pin -> delay field is now 4 bits (0..15)
+.side_set 1                 ; 1 side-set pin -> delay field is now 4 bits (0..15)
 
-.define public CYCLES_PER_PERIOD 150
+.define DELAY 4
+.define public CYCLES_PER_PERIOD (2 * (1 + DELAY))
 
 .wrap_target
-    set x, 3                side 1 [14] ; pin high, 15 cycles
-high_loop:
-    jmp x-- high_loop       side 1 [14] ; 4 rounds x 15 cycles, pin stays high
-    set x, 3                side 0 [14] ; pin low, 15 cycles
-low_loop:
-    jmp x-- low_loop        side 0 [14] ; 4 rounds x 15 cycles, pin stays low
-.wrap                                   ; jump back to .wrap_target for free (0 cycles)
+    nop side 1 [DELAY]      ; pin high, then wait DELAY more cycles
+    nop side 0 [DELAY]      ; pin low, then wait DELAY more cycles
+.wrap                       ; jump back to .wrap_target for free (0 cycles)
 
 % c-sdk {
 #include "hardware/clocks.h"
