@@ -31,7 +31,7 @@
 #endif
 
 #ifndef SQUARE_HZ
-#define SQUARE_HZ 10000.0f // Requested output frequency
+#define SQUARE_HZ 1000.0f // Requested output frequency
 #endif
 
 #ifndef TICK_DELAY
@@ -98,7 +98,7 @@ int main() {
         now = systick;
 
         if (now >= next_tick) {
-            printf("Core 0 tick %lu (loop = %lu)\n", now / 1000, loop_cnt);
+            printf("Core 0 tick %5lu (loop = %lu)\n", now / 1000, loop_cnt);
             loop_cnt = 0;
             next_tick = now + TICK_DELAY;
         }

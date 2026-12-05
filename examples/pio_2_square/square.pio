@@ -65,7 +65,7 @@
 .program square
 .side_set 1                 ; 1 side-set pin -> delay field is now 4 bits (0..15)
 
-.define DELAY 4
+.define DELAY 15
 .define public CYCLES_PER_PERIOD (2 * (1 + DELAY))
 
 .wrap_target
