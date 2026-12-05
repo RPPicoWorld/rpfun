@@ -31,7 +31,7 @@
 #endif
 
 #ifndef SQUARE_HZ
-#define SQUARE_HZ 10000.0f // Requested output frequency
+#define SQUARE_HZ 100.0f // Requested output frequency
 #endif
 
 #ifndef TICK_DELAY
@@ -86,10 +86,8 @@ int main() {
 
     printf("PIO%u, state machine %u, program at offset %u (%u instructions)\n", PIO_NUM(pio), sm, offset, square_program.length);
     printf("GPIO base: %u, square wave on GPIO %u\n", pio_get_gpio_base(pio), SQUARE_PIN);
-    printf("%u PIO cycles per period: %.1f Hz (divider 1) down to %.1f Hz (divider 65535 + 255/256)\n", square_CYCLES_PER_PERIOD,
-           (double)sys_hz / square_CYCLES_PER_PERIOD, (double)sys_hz / (65535.0 + 255.0 / 256.0) / square_CYCLES_PER_PERIOD);
-    printf("Requested %.1f Hz -> clock divider %.8f (%lu + %lu/256)\n", (double)SQUARE_HZ, (double)div, (uint32_t)div,
-           (uint32_t)((div - (uint32_t)div) * 256.0f));
+    printf("%u PIO cycles per period: %.1f Hz (divider 1) down to %.1f Hz (divider 65535 + 255/256)\n", square_CYCLES_PER_PERIOD, (double)sys_hz / square_CYCLES_PER_PERIOD, (double)sys_hz / (65535.0 + 255.0 / 256.0) / square_CYCLES_PER_PERIOD);
+    printf("Requested %.1f Hz -> clock divider %.8f (%lu + %lu/256)\n", (double)SQUARE_HZ, (double)div, (uint32_t)div, (uint32_t)((div - (uint32_t)div) * 256.0f));
     printf("PIO clock %.3f Hz -> square wave %.5f Hz\n", sys_hz / (double)div, sys_hz / (double)div / square_CYCLES_PER_PERIOD);
 
     uint32_t now, loop_cnt = 0, next_tick = TICK_DELAY;
