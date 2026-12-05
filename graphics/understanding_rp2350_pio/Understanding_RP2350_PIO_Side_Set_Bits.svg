@@ -1,0 +1,194 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="700" viewBox="0 0 1000 700" font-family="Noto Sans, DejaVu Sans, sans-serif">
+<defs>
+<marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#475569"/></marker>
+<style>
+.t{font-size:15px;font-weight:600;fill:#0f172a}
+.s{font-size:12.5px;fill:#334155}
+.m{font-family:DejaVu Sans Mono, monospace;font-size:12px;fill:#1d4ed8}
+.b{font-family:DejaVu Sans Mono, monospace;font-size:15px;font-weight:700;fill:#0f172a}
+.h{font-size:13px;font-weight:700;fill:#64748b;letter-spacing:1px}
+.l{stroke:#475569;stroke-width:1.5;fill:none}
+</style>
+</defs>
+<rect width="1000" height="700" fill="#ffffff"/>
+<text x="500" y="30" text-anchor="middle" class="t" style="font-size:19px;font-weight:700">Side-set: every PIO instruction has 5 spare bits</text>
+<text x="25" y="68" text-anchor="start" class="h">A PIO INSTRUCTION IS 16 BITS</text>
+<rect x="100" y="100" width="50" height="40" fill="#e2e8f0" stroke="#64748b" stroke-width="1.2"/>
+<text x="125.0" y="94" text-anchor="middle" class="s" style="fill:#64748b;font-size:11px">15</text>
+<rect x="150" y="100" width="50" height="40" fill="#e2e8f0" stroke="#64748b" stroke-width="1.2"/>
+<text x="175.0" y="94" text-anchor="middle" class="s" style="fill:#64748b;font-size:11px">14</text>
+<rect x="200" y="100" width="50" height="40" fill="#e2e8f0" stroke="#64748b" stroke-width="1.2"/>
+<text x="225.0" y="94" text-anchor="middle" class="s" style="fill:#64748b;font-size:11px">13</text>
+<rect x="250" y="100" width="50" height="40" fill="#fef3c7" stroke="#d97706" stroke-width="1.2"/>
+<text x="275.0" y="94" text-anchor="middle" class="s" style="fill:#64748b;font-size:11px">12</text>
+<rect x="300" y="100" width="50" height="40" fill="#fef3c7" stroke="#d97706" stroke-width="1.2"/>
+<text x="325.0" y="94" text-anchor="middle" class="s" style="fill:#64748b;font-size:11px">11</text>
+<rect x="350" y="100" width="50" height="40" fill="#fef3c7" stroke="#d97706" stroke-width="1.2"/>
+<text x="375.0" y="94" text-anchor="middle" class="s" style="fill:#64748b;font-size:11px">10</text>
+<rect x="400" y="100" width="50" height="40" fill="#fef3c7" stroke="#d97706" stroke-width="1.2"/>
+<text x="425.0" y="94" text-anchor="middle" class="s" style="fill:#64748b;font-size:11px">9</text>
+<rect x="450" y="100" width="50" height="40" fill="#fef3c7" stroke="#d97706" stroke-width="1.2"/>
+<text x="475.0" y="94" text-anchor="middle" class="s" style="fill:#64748b;font-size:11px">8</text>
+<rect x="500" y="100" width="50" height="40" fill="#dbeafe" stroke="#3b82f6" stroke-width="1.2"/>
+<text x="525.0" y="94" text-anchor="middle" class="s" style="fill:#64748b;font-size:11px">7</text>
+<rect x="550" y="100" width="50" height="40" fill="#dbeafe" stroke="#3b82f6" stroke-width="1.2"/>
+<text x="575.0" y="94" text-anchor="middle" class="s" style="fill:#64748b;font-size:11px">6</text>
+<rect x="600" y="100" width="50" height="40" fill="#dbeafe" stroke="#3b82f6" stroke-width="1.2"/>
+<text x="625.0" y="94" text-anchor="middle" class="s" style="fill:#64748b;font-size:11px">5</text>
+<rect x="650" y="100" width="50" height="40" fill="#dbeafe" stroke="#3b82f6" stroke-width="1.2"/>
+<text x="675.0" y="94" text-anchor="middle" class="s" style="fill:#64748b;font-size:11px">4</text>
+<rect x="700" y="100" width="50" height="40" fill="#dbeafe" stroke="#3b82f6" stroke-width="1.2"/>
+<text x="725.0" y="94" text-anchor="middle" class="s" style="fill:#64748b;font-size:11px">3</text>
+<rect x="750" y="100" width="50" height="40" fill="#dbeafe" stroke="#3b82f6" stroke-width="1.2"/>
+<text x="775.0" y="94" text-anchor="middle" class="s" style="fill:#64748b;font-size:11px">2</text>
+<rect x="800" y="100" width="50" height="40" fill="#dbeafe" stroke="#3b82f6" stroke-width="1.2"/>
+<text x="825.0" y="94" text-anchor="middle" class="s" style="fill:#64748b;font-size:11px">1</text>
+<rect x="850" y="100" width="50" height="40" fill="#dbeafe" stroke="#3b82f6" stroke-width="1.2"/>
+<text x="875.0" y="94" text-anchor="middle" class="s" style="fill:#64748b;font-size:11px">0</text>
+<path d="M102,146 L102,154 L248,154 L248,146" class="l"/>
+<text x="175.0" y="172" text-anchor="middle" class="t">instruction (3 bits)</text>
+<text x="175.0" y="190" text-anchor="middle" class="s">jmp, wait, in, out,</text>
+<text x="175.0" y="206" text-anchor="middle" class="s">push/pull, mov, irq, set</text>
+<path d="M252,146 L252,154 L498,154 L498,146" class="l"/>
+<text x="375.0" y="172" text-anchor="middle" class="t">the 5 spare bits</text>
+<text x="375.0" y="190" text-anchor="middle" class="s">delay and/or side-set</text>
+<path d="M502,146 L502,154 L898,154 L898,146" class="l"/>
+<text x="700.0" y="172" text-anchor="middle" class="t">operands (8 bits)</text>
+<text x="700" y="190" text-anchor="middle" class="s">which register, which value, which condition ...</text>
+<text x="25" y="248" text-anchor="start" class="h">HOW THE 5 SPARE BITS ARE SHARED</text>
+<text x="300" y="293" text-anchor="end" class="m" style="font-size:13.5px">no .side_set</text>
+<rect x="330" y="268" width="56" height="38" fill="#fef3c7" stroke="#d97706" stroke-width="1.2"/>
+<text x="358.0" y="293" text-anchor="middle" class="b">d</text>
+<rect x="386" y="268" width="56" height="38" fill="#fef3c7" stroke="#d97706" stroke-width="1.2"/>
+<text x="414.0" y="293" text-anchor="middle" class="b">d</text>
+<rect x="442" y="268" width="56" height="38" fill="#fef3c7" stroke="#d97706" stroke-width="1.2"/>
+<text x="470.0" y="293" text-anchor="middle" class="b">d</text>
+<rect x="498" y="268" width="56" height="38" fill="#fef3c7" stroke="#d97706" stroke-width="1.2"/>
+<text x="526.0" y="293" text-anchor="middle" class="b">d</text>
+<rect x="554" y="268" width="56" height="38" fill="#fef3c7" stroke="#d97706" stroke-width="1.2"/>
+<text x="582.0" y="293" text-anchor="middle" class="b">d</text>
+<text x="630" y="292" text-anchor="start" class="s" style="font-size:13.5px">delay 0..31, no side-set</text>
+<text x="300" y="341" text-anchor="end" class="m" style="font-size:13.5px">.side_set 1</text>
+<rect x="330" y="316" width="56" height="38" fill="#dcfce7" stroke="#16a34a" stroke-width="1.2"/>
+<text x="358.0" y="341" text-anchor="middle" class="b">s</text>
+<rect x="386" y="316" width="56" height="38" fill="#fef3c7" stroke="#d97706" stroke-width="1.2"/>
+<text x="414.0" y="341" text-anchor="middle" class="b">d</text>
+<rect x="442" y="316" width="56" height="38" fill="#fef3c7" stroke="#d97706" stroke-width="1.2"/>
+<text x="470.0" y="341" text-anchor="middle" class="b">d</text>
+<rect x="498" y="316" width="56" height="38" fill="#fef3c7" stroke="#d97706" stroke-width="1.2"/>
+<text x="526.0" y="341" text-anchor="middle" class="b">d</text>
+<rect x="554" y="316" width="56" height="38" fill="#fef3c7" stroke="#d97706" stroke-width="1.2"/>
+<text x="582.0" y="341" text-anchor="middle" class="b">d</text>
+<text x="630" y="340" text-anchor="start" class="s" style="font-size:13.5px">1 side-set pin, delay 0..15</text>
+<text x="300" y="389" text-anchor="end" class="m" style="font-size:13.5px">.side_set 1 opt</text>
+<rect x="330" y="364" width="56" height="38" fill="#ede9fe" stroke="#7c3aed" stroke-width="1.2"/>
+<text x="358.0" y="389" text-anchor="middle" class="b">e</text>
+<rect x="386" y="364" width="56" height="38" fill="#dcfce7" stroke="#16a34a" stroke-width="1.2"/>
+<text x="414.0" y="389" text-anchor="middle" class="b">s</text>
+<rect x="442" y="364" width="56" height="38" fill="#fef3c7" stroke="#d97706" stroke-width="1.2"/>
+<text x="470.0" y="389" text-anchor="middle" class="b">d</text>
+<rect x="498" y="364" width="56" height="38" fill="#fef3c7" stroke="#d97706" stroke-width="1.2"/>
+<text x="526.0" y="389" text-anchor="middle" class="b">d</text>
+<rect x="554" y="364" width="56" height="38" fill="#fef3c7" stroke="#d97706" stroke-width="1.2"/>
+<text x="582.0" y="389" text-anchor="middle" class="b">d</text>
+<text x="630" y="388" text-anchor="start" class="s" style="font-size:13.5px">"side" may be left out, delay 0..7</text>
+<text x="300" y="437" text-anchor="end" class="m" style="font-size:13.5px">.side_set 2</text>
+<rect x="330" y="412" width="56" height="38" fill="#dcfce7" stroke="#16a34a" stroke-width="1.2"/>
+<text x="358.0" y="437" text-anchor="middle" class="b">s</text>
+<rect x="386" y="412" width="56" height="38" fill="#dcfce7" stroke="#16a34a" stroke-width="1.2"/>
+<text x="414.0" y="437" text-anchor="middle" class="b">s</text>
+<rect x="442" y="412" width="56" height="38" fill="#fef3c7" stroke="#d97706" stroke-width="1.2"/>
+<text x="470.0" y="437" text-anchor="middle" class="b">d</text>
+<rect x="498" y="412" width="56" height="38" fill="#fef3c7" stroke="#d97706" stroke-width="1.2"/>
+<text x="526.0" y="437" text-anchor="middle" class="b">d</text>
+<rect x="554" y="412" width="56" height="38" fill="#fef3c7" stroke="#d97706" stroke-width="1.2"/>
+<text x="582.0" y="437" text-anchor="middle" class="b">d</text>
+<text x="630" y="436" text-anchor="start" class="s" style="font-size:13.5px">2 side-set pins, delay 0..7</text>
+<rect x="330" y="472" width="16" height="16" fill="#dcfce7" stroke="#16a34a" stroke-width="1.2"/>
+<text x="354" y="485" text-anchor="start" class="s">s = side-set pin value</text>
+<rect x="520" y="472" width="16" height="16" fill="#fef3c7" stroke="#d97706" stroke-width="1.2"/>
+<text x="544" y="485" text-anchor="start" class="s">d = delay</text>
+<rect x="710" y="472" width="16" height="16" fill="#ede9fe" stroke="#7c3aed" stroke-width="1.2"/>
+<text x="734" y="485" text-anchor="start" class="s">e = "this instruction has a side-set"</text>
+<text x="25" y="518" text-anchor="start" class="h">SQUARE.PIO, BIT BY BIT</text>
+<text x="300" y="556" text-anchor="end" class="m" style="font-size:13.5px">nop side 1 [4]</text>
+<text x="300" y="574" text-anchor="end" class="s">= 0xb442</text>
+<rect x="330" y="538" width="32" height="34" fill="#e2e8f0" stroke="#64748b" stroke-width="1.2"/>
+<text x="346.0" y="561" text-anchor="middle" class="b">1</text>
+<rect x="362" y="538" width="32" height="34" fill="#e2e8f0" stroke="#64748b" stroke-width="1.2"/>
+<text x="378.0" y="561" text-anchor="middle" class="b">0</text>
+<rect x="394" y="538" width="32" height="34" fill="#e2e8f0" stroke="#64748b" stroke-width="1.2"/>
+<text x="410.0" y="561" text-anchor="middle" class="b">1</text>
+<rect x="426" y="538" width="32" height="34" fill="#dcfce7" stroke="#16a34a" stroke-width="2.5"/>
+<text x="442.0" y="561" text-anchor="middle" class="b">1</text>
+<rect x="458" y="538" width="32" height="34" fill="#fef3c7" stroke="#d97706" stroke-width="1.2"/>
+<text x="474.0" y="561" text-anchor="middle" class="b">0</text>
+<rect x="490" y="538" width="32" height="34" fill="#fef3c7" stroke="#d97706" stroke-width="1.2"/>
+<text x="506.0" y="561" text-anchor="middle" class="b">1</text>
+<rect x="522" y="538" width="32" height="34" fill="#fef3c7" stroke="#d97706" stroke-width="1.2"/>
+<text x="538.0" y="561" text-anchor="middle" class="b">0</text>
+<rect x="554" y="538" width="32" height="34" fill="#fef3c7" stroke="#d97706" stroke-width="1.2"/>
+<text x="570.0" y="561" text-anchor="middle" class="b">0</text>
+<rect x="586" y="538" width="32" height="34" fill="#dbeafe" stroke="#3b82f6" stroke-width="1.2"/>
+<text x="602.0" y="561" text-anchor="middle" class="b">0</text>
+<rect x="618" y="538" width="32" height="34" fill="#dbeafe" stroke="#3b82f6" stroke-width="1.2"/>
+<text x="634.0" y="561" text-anchor="middle" class="b">1</text>
+<rect x="650" y="538" width="32" height="34" fill="#dbeafe" stroke="#3b82f6" stroke-width="1.2"/>
+<text x="666.0" y="561" text-anchor="middle" class="b">0</text>
+<rect x="682" y="538" width="32" height="34" fill="#dbeafe" stroke="#3b82f6" stroke-width="1.2"/>
+<text x="698.0" y="561" text-anchor="middle" class="b">0</text>
+<rect x="714" y="538" width="32" height="34" fill="#dbeafe" stroke="#3b82f6" stroke-width="1.2"/>
+<text x="730.0" y="561" text-anchor="middle" class="b">0</text>
+<rect x="746" y="538" width="32" height="34" fill="#dbeafe" stroke="#3b82f6" stroke-width="1.2"/>
+<text x="762.0" y="561" text-anchor="middle" class="b">0</text>
+<rect x="778" y="538" width="32" height="34" fill="#dbeafe" stroke="#3b82f6" stroke-width="1.2"/>
+<text x="794.0" y="561" text-anchor="middle" class="b">1</text>
+<rect x="810" y="538" width="32" height="34" fill="#dbeafe" stroke="#3b82f6" stroke-width="1.2"/>
+<text x="826.0" y="561" text-anchor="middle" class="b">0</text>
+<text x="862" y="561" text-anchor="start" class="s" style="font-weight:600;fill:#16a34a">side 1 = pin high</text>
+<text x="300" y="602" text-anchor="end" class="m" style="font-size:13.5px">nop side 0 [4]</text>
+<text x="300" y="620" text-anchor="end" class="s">= 0xa442</text>
+<rect x="330" y="584" width="32" height="34" fill="#e2e8f0" stroke="#64748b" stroke-width="1.2"/>
+<text x="346.0" y="607" text-anchor="middle" class="b">1</text>
+<rect x="362" y="584" width="32" height="34" fill="#e2e8f0" stroke="#64748b" stroke-width="1.2"/>
+<text x="378.0" y="607" text-anchor="middle" class="b">0</text>
+<rect x="394" y="584" width="32" height="34" fill="#e2e8f0" stroke="#64748b" stroke-width="1.2"/>
+<text x="410.0" y="607" text-anchor="middle" class="b">1</text>
+<rect x="426" y="584" width="32" height="34" fill="#dcfce7" stroke="#16a34a" stroke-width="2.5"/>
+<text x="442.0" y="607" text-anchor="middle" class="b">0</text>
+<rect x="458" y="584" width="32" height="34" fill="#fef3c7" stroke="#d97706" stroke-width="1.2"/>
+<text x="474.0" y="607" text-anchor="middle" class="b">0</text>
+<rect x="490" y="584" width="32" height="34" fill="#fef3c7" stroke="#d97706" stroke-width="1.2"/>
+<text x="506.0" y="607" text-anchor="middle" class="b">1</text>
+<rect x="522" y="584" width="32" height="34" fill="#fef3c7" stroke="#d97706" stroke-width="1.2"/>
+<text x="538.0" y="607" text-anchor="middle" class="b">0</text>
+<rect x="554" y="584" width="32" height="34" fill="#fef3c7" stroke="#d97706" stroke-width="1.2"/>
+<text x="570.0" y="607" text-anchor="middle" class="b">0</text>
+<rect x="586" y="584" width="32" height="34" fill="#dbeafe" stroke="#3b82f6" stroke-width="1.2"/>
+<text x="602.0" y="607" text-anchor="middle" class="b">0</text>
+<rect x="618" y="584" width="32" height="34" fill="#dbeafe" stroke="#3b82f6" stroke-width="1.2"/>
+<text x="634.0" y="607" text-anchor="middle" class="b">1</text>
+<rect x="650" y="584" width="32" height="34" fill="#dbeafe" stroke="#3b82f6" stroke-width="1.2"/>
+<text x="666.0" y="607" text-anchor="middle" class="b">0</text>
+<rect x="682" y="584" width="32" height="34" fill="#dbeafe" stroke="#3b82f6" stroke-width="1.2"/>
+<text x="698.0" y="607" text-anchor="middle" class="b">0</text>
+<rect x="714" y="584" width="32" height="34" fill="#dbeafe" stroke="#3b82f6" stroke-width="1.2"/>
+<text x="730.0" y="607" text-anchor="middle" class="b">0</text>
+<rect x="746" y="584" width="32" height="34" fill="#dbeafe" stroke="#3b82f6" stroke-width="1.2"/>
+<text x="762.0" y="607" text-anchor="middle" class="b">0</text>
+<rect x="778" y="584" width="32" height="34" fill="#dbeafe" stroke="#3b82f6" stroke-width="1.2"/>
+<text x="794.0" y="607" text-anchor="middle" class="b">1</text>
+<rect x="810" y="584" width="32" height="34" fill="#dbeafe" stroke="#3b82f6" stroke-width="1.2"/>
+<text x="826.0" y="607" text-anchor="middle" class="b">0</text>
+<text x="862" y="607" text-anchor="start" class="s" style="font-weight:600;fill:#16a34a">side 0 = pin low</text>
+<path d="M332,626 L332,634 L424,634 L424,626" class="l"/>
+<text x="378.0" y="652" text-anchor="middle" class="s">101 = mov</text>
+<path d="M428,626 L428,634 L456,634 L456,626" class="l"/>
+<text x="442.0" y="652" text-anchor="middle" class="s"></text>
+<text x="442.0" y="670" text-anchor="middle" class="s" style="font-weight:600;fill:#16a34a">side</text>
+<path d="M460,626 L460,634 L584,634 L584,626" class="l"/>
+<text x="522.0" y="652" text-anchor="middle" class="s">delay 4</text>
+<path d="M588,626 L588,634 L840,634 L840,626" class="l"/>
+<text x="714.0" y="652" text-anchor="middle" class="s">y → y  (nop = mov y, y)</text>
+<text x="500" y="688" text-anchor="middle" class="s" style="font-style:italic;fill:#64748b">The two instructions are the same except for one bit, and that bit is the pin.</text>
+</svg>

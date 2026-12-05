@@ -1,0 +1,74 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="470" viewBox="0 0 1000 470" font-family="Noto Sans, DejaVu Sans, sans-serif">
+<defs>
+<marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#475569"/></marker>
+<style>
+.t{font-size:15px;font-weight:600;fill:#0f172a}
+.s{font-size:12.5px;fill:#334155}
+.m{font-family:DejaVu Sans Mono, monospace;font-size:12px;fill:#1d4ed8}
+.b{font-family:DejaVu Sans Mono, monospace;font-size:15px;font-weight:700;fill:#0f172a}
+.h{font-size:13px;font-weight:700;fill:#64748b;letter-spacing:1px}
+.l{stroke:#475569;stroke-width:1.5;fill:none}
+</style>
+</defs>
+<rect width="1000" height="470" fill="#ffffff"/>
+<text x="500" y="30" text-anchor="middle" class="t" style="font-size:19px;font-weight:700">square.pio cycle by cycle: side-set sets the pin, the delay holds it</text>
+<text x="25" y="88" text-anchor="start" class="t">PIO clock</text>
+<path d="M135,95 L150,95 L150,70 L182.0,70 L182.0,95 L214,95 L214,70 L246.0,70 L246.0,95 L278,95 L278,70 L310.0,70 L310.0,95 L342,95 L342,70 L374.0,70 L374.0,95 L406,95 L406,70 L438.0,70 L438.0,95 L470,95 L470,70 L502.0,70 L502.0,95 L534,95 L534,70 L566.0,70 L566.0,95 L598,95 L598,70 L630.0,70 L630.0,95 L662,95 L662,70 L694.0,70 L694.0,95 L726,95 L726,70 L758.0,70 L758.0,95 L790,95 L790,70 L822.0,70 L822.0,95 L854,95" stroke="#94a3b8" stroke-width="1.5" fill="none"/>
+<text x="182.0" y="114" text-anchor="middle" class="s" style="fill:#64748b;font-size:11.5px">0</text>
+<text x="246.0" y="114" text-anchor="middle" class="s" style="fill:#64748b;font-size:11.5px">1</text>
+<text x="310.0" y="114" text-anchor="middle" class="s" style="fill:#64748b;font-size:11.5px">2</text>
+<text x="374.0" y="114" text-anchor="middle" class="s" style="fill:#64748b;font-size:11.5px">3</text>
+<text x="438.0" y="114" text-anchor="middle" class="s" style="fill:#64748b;font-size:11.5px">4</text>
+<text x="502.0" y="114" text-anchor="middle" class="s" style="fill:#64748b;font-size:11.5px">5</text>
+<text x="566.0" y="114" text-anchor="middle" class="s" style="fill:#64748b;font-size:11.5px">6</text>
+<text x="630.0" y="114" text-anchor="middle" class="s" style="fill:#64748b;font-size:11.5px">7</text>
+<text x="694.0" y="114" text-anchor="middle" class="s" style="fill:#64748b;font-size:11.5px">8</text>
+<text x="758.0" y="114" text-anchor="middle" class="s" style="fill:#64748b;font-size:11.5px">9</text>
+<text x="822.0" y="114" text-anchor="middle" class="s" style="fill:#64748b;font-size:11.5px">10</text>
+<text x="25" y="114" text-anchor="start" class="s" style="fill:#64748b">cycle</text>
+<text x="25" y="170" text-anchor="start" class="t">PIO</text>
+<text x="25" y="188" text-anchor="start" class="s">program</text>
+<rect x="150" y="150" width="64" height="50" fill="#fef3c7" stroke="#d97706" stroke-width="1.2"/>
+<text x="182.0" y="171" text-anchor="middle" class="m">nop</text>
+<text x="182.0" y="189" text-anchor="middle" class="m" style="fill:#16a34a;font-weight:700">side 1</text>
+<rect x="214" y="150" width="256" height="50" fill="#dbeafe" stroke="#3b82f6" stroke-width="1.2"/>
+<text x="342" y="171" text-anchor="middle" class="m">delay [4]</text>
+<text x="342" y="189" text-anchor="middle" class="s">4 idle cycles, pin untouched</text>
+<rect x="470" y="150" width="64" height="50" fill="#fef3c7" stroke="#d97706" stroke-width="1.2"/>
+<text x="502.0" y="171" text-anchor="middle" class="m">nop</text>
+<text x="502.0" y="189" text-anchor="middle" class="m" style="fill:#16a34a;font-weight:700">side 0</text>
+<rect x="534" y="150" width="256" height="50" fill="#dbeafe" stroke="#3b82f6" stroke-width="1.2"/>
+<text x="662" y="171" text-anchor="middle" class="m">delay [4]</text>
+<text x="662" y="189" text-anchor="middle" class="s">4 idle cycles, pin untouched</text>
+<rect x="790" y="150" width="64" height="50" fill="#fef3c7" stroke="#d97706" stroke-width="1.2" stroke-dasharray="4,3" fill-opacity="0.5"/>
+<text x="822.0" y="171" text-anchor="middle" class="m">nop</text>
+<text x="822.0" y="189" text-anchor="middle" class="m" style="fill:#16a34a;font-weight:700">side 1</text>
+<text x="824.0" y="216" text-anchor="middle" class="s" style="fill:#64748b;font-size:11.5px">after .wrap</text>
+<text x="25" y="288" text-anchor="start" class="t">GPIO 38</text>
+<text x="25" y="306" text-anchor="start" class="s">side-set pin</text>
+<text x="138" y="264" text-anchor="end" class="s">1</text>
+<text x="138" y="324" text-anchor="end" class="s">0</text>
+<path d="M145,320 L150,320 L150,260 L470,260 L470,320 L790,320 L790,260 L854,260" stroke="#2563eb" stroke-width="3" fill="none"/>
+<rect x="150" y="260" width="320" height="60" fill="#2563eb" fill-opacity="0.07"/>
+<rect x="790" y="260" width="64" height="60" fill="#2563eb" fill-opacity="0.07"/>
+<text x="342.0" y="296" text-anchor="middle" class="s">stays high through the delay</text>
+<text x="662.0" y="298" text-anchor="middle" class="s">stays low through the delay</text>
+<line x1="154" y1="203" x2="151" y2="256" stroke="#16a34a" stroke-width="1.5" stroke-dasharray="4,3"/>
+<line x1="474" y1="203" x2="471" y2="256" stroke="#16a34a" stroke-width="1.5" stroke-dasharray="4,3"/>
+<line x1="794" y1="203" x2="791" y2="256" stroke="#16a34a" stroke-width="1.5" stroke-dasharray="4,3"/>
+<line x1="152" y1="352" x2="468" y2="352" class="l" marker-start="url(#a)" marker-end="url(#a)"/>
+<rect x="255.0" y="343" width="110" height="18" fill="#fff"/>
+<text x="310.0" y="357" text-anchor="middle" class="t" style="font-size:13.5px">5 cycles high</text>
+<line x1="472" y1="352" x2="788" y2="352" class="l" marker-start="url(#a)" marker-end="url(#a)"/>
+<rect x="575.0" y="343" width="110" height="18" fill="#fff"/>
+<text x="630.0" y="357" text-anchor="middle" class="t" style="font-size:13.5px">5 cycles low</text>
+<line x1="150" y1="340" x2="150" y2="364" stroke="#94a3b8"/>
+<line x1="470" y1="340" x2="470" y2="364" stroke="#94a3b8"/>
+<line x1="790" y1="340" x2="790" y2="364" stroke="#94a3b8"/>
+<line x1="152" y1="382" x2="788" y2="382" class="l" marker-start="url(#a)" marker-end="url(#a)"/>
+<rect x="380" y="373" width="180" height="18" fill="#fff"/>
+<text x="470" y="387" text-anchor="middle" class="t" style="font-size:13.5px">10 cycles = 1 period</text>
+<rect x="150" y="400" width="724" height="54" rx="8" fill="#f1f5f9" stroke="#94a3b8" stroke-width="1.2"/>
+<text x="512.0" y="423" text-anchor="middle" class="s">clk_sys 150 MHz ÷ divider 1500 = PIO clock 100 kHz</text>
+<text x="512.0" y="443" text-anchor="middle" class="s">100 kHz ÷ 10 cycles = 10 kHz square wave</text>
+</svg>
