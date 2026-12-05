@@ -1,0 +1,98 @@
+; PIO lesson 2: a square wave with side-set.
+;
+; Lesson 1 drove the LED with "set pins", which costs a whole instruction
+; every time the pin changes. Side-set changes a pin as a side effect of any
+; instruction, in the same cycle, for free. Here the instructions themselves
+; do nothing at all (nop), the side-set does all the work.
+;
+; Side-set and delay share one 5-bit field in every instruction:
+;
+;   .side_set      bits for side-set   bits left for delay   max delay
+;   (none)         0                   5                     31
+;   1              1                   4                     15
+;   1 opt          1 + 1 enable bit    3                      7
+;   2              2                   3                      7
+;   3              3                   2                      3
+;   5              5                   0                      0
+;
+; With ".side_set 1" every instruction MUST have a "side 0" or "side 1",
+; and the delay can be at most 15. With ".side_set 1 opt" "side" may be
+; left out, but that costs another bit and the delay drops to 7.
+;
+; Counting the cycles:
+;
+;   nop side 1 [DELAY]   1 + DELAY cycles   pin high
+;   nop side 0 [DELAY]   1 + DELAY cycles   pin low
+;   .wrap                0 cycles           back to the top for free
+;   ------------------------------------------------
+;   one period           2 x (1 + DELAY) cycles
+;
+; With DELAY = 4 that is 2 x 5 = 10 PIO clock cycles per period, so:
+;
+;   frequency = clk_sys / (clock divider x 10)
+;
+; At 150 MHz and a divider of 1 that is 15 MHz; a divider of 15 gives 1 MHz.
+;
+; Why .wrap matters here: if the program ended with "jmp top" instead, the
+; jump would cost a cycle (or need a side-set and delay of its own), and the
+; low half would be one cycle longer than the high half. .wrap jumps back to
+; .wrap_target in the same cycle as the last instruction, so both halves are
+; exactly 1 + DELAY cycles and the duty cycle is exactly 50 %.
+;
+; DELAY can be anything from 0 to 15 (max with one side-set pin). With 0 the
+; period is 2 cycles: 75 MHz at 150 MHz, the fastest square wave a state
+; machine can make.
+
+.program square
+.side_set 1                 ; 1 side-set pin -> delay field is now 4 bits (0..15)
+
+.define DELAY 4
+.define public CYCLES_PER_PERIOD (2 * (1 + DELAY))
+
+.wrap_target
+    nop side 1 [DELAY]      ; pin high, then wait DELAY more cycles
+    nop side 0 [DELAY]      ; pin low, then wait DELAY more cycles
+.wrap                       ; jump back to .wrap_target for free (0 cycles)
+
+% c-sdk {
+#include "hardware/clocks.h"
+
+// Configure state machine 'sm' to run the square program from 'offset', outputting a square
+// wave of 'freq_hz' on 'pin'. Returns the clock divider actually programmed into the state
+// machine, which is the requested one rounded down to the nearest 1/256 and kept in range.
+static inline float square_program_init(PIO pio, uint sm, uint offset, uint pin, float freq_hz) {
+    // Hand the pin over to this PIO block and make it an output
+    pio_gpio_init(pio, pin);
+    pio_sm_set_consecutive_pindirs(pio, sm, pin, 1, true);
+
+    // The default config from pioasm already knows about ".side_set 1" (1 bit, not optional)
+    pio_sm_config c = square_program_get_default_config(offset);
+
+    // Side-set drives 1 pin, starting at 'pin'
+    sm_config_set_sideset_pins(&c, pin);
+
+    // PIO clock = system clock / divider, and one period takes CYCLES_PER_PERIOD PIO clocks:
+    //
+    //   divider = clk_sys / (freq_hz x CYCLES_PER_PERIOD)
+    //
+    // The divider is 16.8 fixed point: a 16 bit integer part and 8 bits of 1/256ths, so we work
+    // it out in units of 1/256 and round to the nearest one. This is done in double: a float
+    // only has 24 bits, which at a divider around 34000 is not enough to get the last 1/256 right.
+    double div = (double)clock_get_hz(clk_sys) / ((double)freq_hz * square_CYCLES_PER_PERIOD);
+    uint32_t div_256 = (uint32_t)(div * 256.0 + 0.5);
+
+    // Keep it in range (1 to 65535 + 255/256), or the integer part would silently be cut down to
+    // 16 bits (see lesson 1)
+    if (div_256 < 256) div_256 = 256;
+    if (div_256 > 0xffffff) div_256 = 0xffffff;
+
+    // Integer part in the top 16 bits, fraction in the bottom 8
+    sm_config_set_clkdiv_int_frac8(&c, div_256 >> 8, div_256 & 0xff);
+
+    pio_sm_init(pio, sm, offset, &c);
+    pio_sm_set_enabled(pio, sm, true);
+
+    // 24 bits fit exactly in a float, so this is the exact divider the hardware uses
+    return (float)div_256 / 256.0f;
+}
+%}
