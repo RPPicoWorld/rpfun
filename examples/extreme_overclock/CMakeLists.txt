@@ -45,6 +45,17 @@ add_executable(main
     main.c
 )
 
+# Get the directory where the compiler executable lives
+get_filename_component(TOOLCHAIN_BIN_DIR ${CMAKE_C_COMPILER} DIRECTORY)
+
+# Locate arm-none-eabi-size inside that directory
+find_program(CMAKE_SIZE_UTIL arm-none-eabi-size HINTS ${TOOLCHAIN_BIN_DIR})
+
+# Use the resolved executable path
+add_custom_command(TARGET main POST_BUILD
+    COMMAND ${CMAKE_SIZE_UTIL} $<TARGET_FILE:main>
+)
+
 # Clock and core voltage; push higher with e.g. -DSYS_CLOCK_KHZ=600000 -DCORE_VOLTAGE=VREG_VOLTAGE_1_90
 set(SYS_CLOCK_KHZ 624000 CACHE STRING "System clock in kHz")
 set(CORE_VOLTAGE VREG_VOLTAGE_1_90 CACHE STRING "Core voltage (vreg_voltage enum name)")
