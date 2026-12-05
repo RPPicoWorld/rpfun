@@ -26,7 +26,7 @@
 #include "blink2.pio.h" // Generated from blink.pio by pioasm
 
 #ifndef BLINK_HZ
-#define BLINK_HZ 0.5f // Full blinks (on + off) per second
+#define BLINK_HZ 1.0f // Full blinks (on + off) per second
 #endif
 
 #ifndef TICK_DELAY
