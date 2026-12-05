@@ -69,7 +69,10 @@ target_compile_options(main PRIVATE
 
 # Assemble blink.pio into blink.pio.h with pioasm
 pico_generate_pio_header(main
+    ${CMAKE_CURRENT_LIST_DIR}/blink.pio
     ${CMAKE_CURRENT_LIST_DIR}/blink2.pio
+    ${CMAKE_CURRENT_LIST_DIR}/blink3.pio
+    ${CMAKE_CURRENT_LIST_DIR}/blink4.pio
 )
 
 target_link_libraries(main

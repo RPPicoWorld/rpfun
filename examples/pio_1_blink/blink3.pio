@@ -1,0 +1,105 @@
+; PIO lesson 1 (32-bit delay variant): blink an LED without the CPU.
+;
+; Every instruction takes 1 PIO clock cycle. Instead of slowing down the PIO
+; clock with a 16-bit clock divider (which overflows above 65535 and breaks slow
+; blink rates), we run the state machine at full clk_sys speed (divider = 1.0)
+; and pass a 32-bit loop count into scratch register Y once at startup.
+;
+; Startup (runs once before .wrap_target):
+;   pull block   1 cycle (stalls until blink_program_init pushes the count)
+;   out y, 32    1 cycle (copies 32-bit count into Y for permanent storage)
+;
+; One half period (LED on, or LED off):
+;   set pins     1 cycle
+;   mov x, y     1 cycle
+;   jmp x--      (Y + 1) rounds x 1 cycle = Y + 1 cycles
+;   ----------------------------------------------------
+;   total        Y + 3 cycles per half period
+;
+; A full blink (on + off) is therefore 2 * (Y + 3) PIO clock cycles.
+;
+; Why this solves the 16-bit divider limit:
+;
+;   At clk_sys = 150 MHz, a 32-bit counter (max 4,294,967,295) allows a single
+;   half-period of up to 28.63 seconds, giving a minimum blink rate of:
+;
+;     150,000,000 / (2 * (4,294,967,295 + 3)) = 0.0175 Hz (~57.26 s per blink)
+;
+;   Even if clk_sys is overclocked to 300 MHz, the floor is 0.035 Hz (~28.6 s
+;   per blink), and the upper limit reaches 25 MHz (Y = 0 -> 6 cycles/blink)—all
+;   with single-cycle timing precision and zero clock division.
+
+.program blink
+
+.define public OVERHEAD_CYCLES_PER_HALF 3
+
+    pull block          ; Pull 32-bit delay count from TX FIFO into OSR (once)
+    out y, 32           ; Save it permanently in scratch register Y (once)
+
+.wrap_target
+    set pins, 1         ; LED on (1 cycle)
+    mov x, y            ; Reload loop counter X from Y (1 cycle)
+on_delay:
+    jmp x-- on_delay    ; Decrement X until 0 (Y + 1 cycles)
+
+    set pins, 0         ; LED off (1 cycle)
+    mov x, y            ; Reload loop counter X from Y (1 cycle)
+off_delay:
+    jmp x-- off_delay   ; Decrement X until 0 (Y + 1 cycles)
+.wrap                   ; Jump back to .wrap_target for free (0 cycles)
+
+% c-sdk {
+#include "hardware/clocks.h"
+
+// Configure state machine 'sm' to run the blink program from 'offset' on 'pin',
+// blinking 'blink_hz' times per second. Returns the actual achieved blink rate in Hz.
+//
+// Suggested 'blink_hz' values to try:
+//   0.02f   -> 1 blink every 50 seconds (slow lighthouse beacon; near 150 MHz floor of 0.0175 Hz)
+//   0.25f   -> 2.0 s on / 2.0 s off (slow breathing pulse)
+//   1.0f    -> 0.5 s on / 0.5 s off (standard 1 Hz heartbeat)
+//   5.0f    -> 0.1 s on / 0.1 s off (fast alert flash)
+//   20.0f   -> 25 ms on / 25 ms off (rapid strobe, near human flicker-fusion threshold)
+//   1000.0f -> 1 kHz square wave (measurable with a logic analyzer or oscilloscope)
+static inline float blink_program_init(PIO pio, uint sm, uint offset, uint pin, float blink_hz) {
+    // Hand the pin over to this PIO block and make it an output
+    pio_gpio_init(pio, pin);
+    pio_sm_set_consecutive_pindirs(pio, sm, pin, 1, true);
+
+    pio_sm_config c = blink_program_get_default_config(offset);
+
+    // 'set pins' drives 1 pin, starting at 'pin'
+    sm_config_set_set_pins(&c, pin, 1);
+
+    // Run at full clk_sys speed (divider = 1.0) so we never hit the 16-bit limit
+    sm_config_set_clkdiv(&c, 1.0f);
+
+    // Calculate 32-bit half-period loop count Y from clk_sys and target blink_hz:
+    //   total_cycles_per_blink = clk_sys / blink_hz
+    //   half_period_cycles     = total_cycles_per_blink / 2
+    //   Y                      = half_period_cycles - OVERHEAD_CYCLES_PER_HALF
+    uint32_t sys_hz = clock_get_hz(clk_sys);
+    double half_cycles = (double)sys_hz / (2.0 * (double)blink_hz);
+
+    // Clamp to valid 32-bit unsigned range [0, UINT32_MAX]
+    uint32_t delay_cycles;
+    if (half_cycles <= (double)blink_OVERHEAD_CYCLES_PER_HALF) {
+        delay_cycles = 0;
+    } else if (half_cycles - (double)blink_OVERHEAD_CYCLES_PER_HALF >= (double)UINT32_MAX) {
+        delay_cycles = UINT32_MAX;
+    } else {
+        delay_cycles = (uint32_t)(half_cycles - (double)blink_OVERHEAD_CYCLES_PER_HALF + 0.5);
+    }
+
+    pio_sm_init(pio, sm, offset, &c);
+    pio_sm_set_enabled(pio, sm, true);
+
+    // Push the 32-bit half-period delay count into the TX FIFO.
+    // The state machine is stalled on 'pull block' and will immediately
+    // consume this value, store it in Y, and begin blinking.
+    pio_sm_put_blocking(pio, sm, delay_cycles);
+
+    // Return the exact achieved frequency
+    return (float)((double)sys_hz / (2.0 * ((double)delay_cycles + blink_OVERHEAD_CYCLES_PER_HALF)));
+}
+%}
