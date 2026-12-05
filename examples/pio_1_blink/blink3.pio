@@ -25,9 +25,9 @@
 ;
 ;     150,000,000 / (2 * (4,294,967,295 + 3)) = 0.0175 Hz (~57.26 s per blink)
 ;
-;   Even if clk_sys is overclocked to 300 MHz, the floor is 0.035 Hz (~28.6 s
-;   per blink), and the upper limit reaches 25 MHz (Y = 0 -> 6 cycles/blink)—all
-;   with single-cycle timing precision and zero clock division.
+;   At the other end, Y = 0 gives 6 cycles per blink: 25 MHz at 150 MHz. Overclocked
+;   to 300 MHz the floor doubles to 0.035 Hz (~28.6 s per blink) and the top to 50 MHz,
+;   all with single-cycle timing precision and no clock division.
 
 .program blink
 
@@ -59,7 +59,7 @@ off_delay:
 //   0.25f   -> 2.0 s on / 2.0 s off (slow breathing pulse)
 //   1.0f    -> 0.5 s on / 0.5 s off (standard 1 Hz heartbeat)
 //   5.0f    -> 0.1 s on / 0.1 s off (fast alert flash)
-//   20.0f   -> 25 ms on / 25 ms off (rapid strobe, near human flicker-fusion threshold)
+//   20.0f   -> 25 ms on / 25 ms off (rapid strobe)
 //   1000.0f -> 1 kHz square wave (measurable with a logic analyzer or oscilloscope)
 static inline float blink_program_init(PIO pio, uint sm, uint offset, uint pin, float blink_hz) {
     // Hand the pin over to this PIO block and make it an output

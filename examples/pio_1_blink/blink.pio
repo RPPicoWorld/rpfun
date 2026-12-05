@@ -56,7 +56,7 @@ off_delay:
 #include "hardware/clocks.h"
 
 // Configure state machine 'sm' to run the blink program from 'offset' on 'pin',
-// blinking 'blink_hz' times per second. Returns the clock divider used.
+// blinking 'blink_hz' times per second. Returns the blink rate actually achieved, in Hz.
 static inline float blink_program_init(PIO pio, uint sm, uint offset, uint pin, float blink_hz) {
     // Hand the pin over to this PIO block and make it an output
     pio_gpio_init(pio, pin);
@@ -73,6 +73,16 @@ static inline float blink_program_init(PIO pio, uint sm, uint offset, uint pin, 
 
     pio_sm_init(pio, sm, offset, &c);
     pio_sm_set_enabled(pio, sm, true);
-    return div;
+
+    // Work back from the divider the hardware really got: the fraction is only 8 bits, and if
+    // 'div' was too big the integer part was silently cut down to 16 bits (0 means 65536)
+    uint32_t div_int = (c.clkdiv & PIO_SM0_CLKDIV_INT_BITS) >> PIO_SM0_CLKDIV_INT_LSB;
+    uint32_t div_frac = (c.clkdiv & PIO_SM0_CLKDIV_FRAC_BITS) >> PIO_SM0_CLKDIV_FRAC_LSB;
+    if (div_int == 0) {
+        div_int = 65536;
+    }
+    float real_div = (float)div_int + (float)div_frac / 256.0f;
+
+    return (float)clock_get_hz(clk_sys) / (real_div * blink_CYCLES_PER_BLINK);
 }
 %}

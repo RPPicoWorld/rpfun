@@ -3,8 +3,10 @@
 ; Using '.side_set 1 opt' lets 'mov x, y' toggle the LED pin simultaneously on
 ; the exact same cycle that X reloads from Y—shaving 2 instructions off the loop.
 ; Because side-set is optional ('opt'), instructions without a 'side' annotation
-; leave the pin state untouched. (The trade-off is shrinking the [delay] field
-; from 5 bits to 4 bits, which doesn't affect us since we use [0] delays.)
+; leave the pin state untouched. (The trade-off is a shorter [delay] field: the
+; 5 bits are shared, side-set takes 1 bit for the pin plus 1 'opt' bit saying
+; whether the instruction side-sets at all, leaving 3 bits, a max delay of 7.
+; That doesn't affect us since we use no delays.)
 ;
 ; Startup (runs once before .wrap_target):
 ;   pull block   1 cycle (stalls until blink_program_init pushes the count)
