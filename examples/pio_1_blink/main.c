@@ -28,7 +28,7 @@
 #include "blink4.pio.h"
 
 #ifndef BLINK_HZ
-#define BLINK_HZ 2.0f // Full blinks (on + off) per second
+#define BLINK_HZ 1.0f // Full blinks (on + off) per second
 #endif
 
 #ifndef TICK_DELAY
