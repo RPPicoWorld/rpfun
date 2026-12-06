@@ -1,4 +1,4 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="470" viewBox="0 0 1000 470" font-family="Noto Sans, DejaVu Sans, sans-serif">
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="490" viewBox="0 0 1000 490" font-family="Noto Sans, DejaVu Sans, sans-serif">
 <defs>
 <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#475569"/></marker>
 <style>
@@ -10,7 +10,7 @@
 .l{stroke:#475569;stroke-width:1.5;fill:none}
 </style>
 </defs>
-<rect width="1000" height="470" fill="#ffffff"/>
+<rect width="1000" height="490" fill="#ffffff"/>
 <text x="500" y="30" text-anchor="middle" class="t" style="font-size:19px;font-weight:700">square.pio cycle by cycle: side-set sets the pin, the delay holds it</text>
 <text x="25" y="88" text-anchor="start" class="t">PIO clock</text>
 <path d="M135,95 L150,95 L150,70 L182.0,70 L182.0,95 L214,95 L214,70 L246.0,70 L246.0,95 L278,95 L278,70 L310.0,70 L310.0,95 L342,95 L342,70 L374.0,70 L374.0,95 L406,95 L406,70 L438.0,70 L438.0,95 L470,95 L470,70 L502.0,70 L502.0,95 L534,95 L534,70 L566.0,70 L566.0,95 L598,95 L598,70 L630.0,70 L630.0,95 L662,95 L662,70 L694.0,70 L694.0,95 L726,95 L726,70 L758.0,70 L758.0,95 L790,95 L790,70 L822.0,70 L822.0,95 L854,95" stroke="#94a3b8" stroke-width="1.5" fill="none"/>
@@ -71,4 +71,5 @@
 <rect x="150" y="400" width="724" height="54" rx="8" fill="#f1f5f9" stroke="#94a3b8" stroke-width="1.2"/>
 <text x="512.0" y="423" text-anchor="middle" class="s">clk_sys 150 MHz ÷ divider 1500 = PIO clock 100 kHz</text>
 <text x="512.0" y="443" text-anchor="middle" class="s">100 kHz ÷ 10 cycles = 10 kHz square wave</text>
+<text x="988" y="482" text-anchor="end" font-size="11" fill="#94a3b8">© STM32World</text>
 </svg>
