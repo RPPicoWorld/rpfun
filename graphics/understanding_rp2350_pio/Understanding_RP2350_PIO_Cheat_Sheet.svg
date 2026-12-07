@@ -1,0 +1,555 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="297mm" height="210mm" viewBox="0 0 1188 840" font-family="Noto Sans, DejaVu Sans, sans-serif">
+<defs>
+<style>
+.s{font-size:11px;fill:#334155}
+.b{font-weight:700;fill:#0f172a}
+.c{font-family:DejaVu Sans Mono, monospace;font-size:10.2px;fill:#1d4ed8}
+.k{font-family:DejaVu Sans Mono, monospace;font-size:9.6px;fill:#0f172a}
+.g{fill:#64748b}
+.h{font-size:12px;font-weight:700;fill:#64748b;letter-spacing:1px}
+.n{font-size:8.5px;fill:#64748b}
+.n2{font-size:9.5px;fill:#64748b;font-style:italic}
+.b2{font-size:10.5px;font-weight:700;fill:#0f172a}
+.e{font-size:9.5px;fill:#0f172a}
+.ez{font-family:DejaVu Sans Mono, monospace;font-size:9.5px;fill:#334155}
+</style>
+</defs>
+<rect width="1188" height="840" fill="#ffffff"/>
+<rect x="0" y="0" width="1188" height="50" fill="#eff6ff"/>
+<line x1="0" y1="50" x2="1188" y2="50" stroke="#3b82f6" stroke-width="1.5"/>
+<text id="t1" x="16" y="33" class="" style="font-size:24px;font-weight:700;fill:#0f172a">RP2350 PIO</text>
+<text id="t2" x="160" y="33" class="" style="font-size:15px;fill:#334155">quick reference: 3 blocks · 12 state machines · 9 instructions</text>
+<text id="t3" x="1172" y="23" class="" text-anchor="end" style="font-size:15px;font-weight:700;fill:#1d4ed8">stm32world.com cheat sheet</text>
+<text id="t4" x="1172" y="40" class="" text-anchor="end" style="font-size:11.5px;fill:#64748b">RPPicoWorld · Understanding RP2350 PIO</text>
+<text id="t5" x="16" y="74" class="h">ARCHITECTURE</text>
+<line x1="16" y1="79" x2="316" y2="79" stroke="#cbd5e1" stroke-width="1"/>
+<circle cx="19" cy="92.2" r="1.8" fill="#64748b"/>
+<text id="t6" x="26" y="96" class="s"><tspan class="b">3 PIO blocks</tspan> (PIO0–2) × <tspan class="b">4 state machines</tspan> = 12 SMs</text>
+<circle cx="19" cy="106.4" r="1.8" fill="#64748b"/>
+<text id="t7" x="26" y="110.2" class="s"><tspan class="b">32 instruction slots</tspan> per block, shared by its 4 SMs</text>
+<circle cx="19" cy="120.6" r="1.8" fill="#64748b"/>
+<text id="t8" x="26" y="124.4" class="s">Per SM: <tspan class="b">TX + RX FIFO</tspan>, 4 × 32-bit each;</text>
+<text id="t9" x="26" y="138.6" class="s">join to <tspan class="b">8 deep</tspan> in one direction</text>
+<circle cx="19" cy="149" r="1.8" fill="#64748b"/>
+<text id="t10" x="26" y="152.8" class="s"><tspan class="b">8 IRQ flags</tspan> per block (0–7), all routable to the</text>
+<text id="t11" x="26" y="167" class="s">block's two CPU interrupts (IRQ0/IRQ1)</text>
+<circle cx="19" cy="177.4" r="1.8" fill="#64748b"/>
+<text id="t12" x="26" y="181.2" class="s"><tspan class="b">GPIO base 0 or 16</tspan>: each block sees a 32-pin</text>
+<text id="t13" x="26" y="195.4" class="s">window (GPIO 0–31 or 16–47 on RP2350B)</text>
+<circle cx="19" cy="205.8" r="1.8" fill="#64748b"/>
+<text id="t14" x="26" y="209.6" class="s"><tspan class="b">Clock divider 16.8</tspan>: 1 … 65535 + 255/256</text>
+<text id="t15" x="26" y="223.8" class="s">PIO clock = clk_sys / divider (INT 0 = 65536)</text>
+<circle cx="19" cy="234.2" r="1.8" fill="#64748b"/>
+<text id="t16" x="26" y="238" class="s">DMA: up to 1 word per clock, a DREQ per FIFO</text>
+<text id="t17" x="16" y="260.2" class="h">REGISTERS (PER STATE MACHINE)</text>
+<line x1="16" y1="265.2" x2="316" y2="265.2" stroke="#cbd5e1" stroke-width="1"/>
+<text id="t18" x="16" y="282.2" class="c">OSR</text>
+<text id="t19" x="60" y="282.2" class="s">out shift reg: <tspan class="c">pull</tspan> (TX FIFO) → <tspan class="c">out</tspan></text>
+<text id="t20" x="16" y="296.4" class="c">ISR</text>
+<text id="t21" x="60" y="296.4" class="s">in shift reg: <tspan class="c">in</tspan> → <tspan class="c">push</tspan> (RX FIFO)</text>
+<text id="t22" x="16" y="310.6" class="c">X, Y</text>
+<text id="t23" x="60" y="310.6" class="s">32-bit scratch, loop counters</text>
+<text id="t24" x="60" y="324.8" class="s"><tspan class="c">set</tspan> loads 0–31 only; <tspan class="c">mov</tspan>/<tspan class="c">out</tspan> for 32 bits</text>
+<text id="t25" x="16" y="339" class="c">PC</text>
+<text id="t26" x="60" y="339" class="s">5-bit; jumps are absolute (SDK relocates)</text>
+<text id="t27" x="60" y="353.2" class="s">shift counters saturate at 32 bits</text>
+<text id="t28" x="16" y="375.4" class="h">PIN MAPPINGS (BASE + COUNT)</text>
+<line x1="16" y1="380.4" x2="316" y2="380.4" stroke="#cbd5e1" stroke-width="1"/>
+<text id="t29" x="16" y="397.4" class="c">OUT</text>
+<text id="t30" x="78" y="397.4" class="s"><tspan class="c">out pins</tspan>, <tspan class="c">out pindirs</tspan>, <tspan class="c">mov pins</tspan></text>
+<text id="t31" x="16" y="411.6" class="c">SET</text>
+<text id="t32" x="78" y="411.6" class="s"><tspan class="c">set pins</tspan>, <tspan class="c">set pindirs</tspan> (≤ 5 pins)</text>
+<text id="t33" x="16" y="425.8" class="c">IN</text>
+<text id="t34" x="78" y="425.8" class="s"><tspan class="c">in pins</tspan>, <tspan class="c">wait pin</tspan>, <tspan class="c">mov x, pins</tspan></text>
+<text id="t35" x="16" y="440" class="c">SIDESET</text>
+<text id="t36" x="78" y="440" class="s"><tspan class="c">side</tspan> (≤ 5 pins, wins over OUT/SET)</text>
+<text id="t37" x="16" y="454.2" class="c">JMP PIN</text>
+<text id="t38" x="78" y="454.2" class="s"><tspan class="c">jmp pin</tspan>, <tspan class="c">wait jmppin</tspan> (1 pin)</text>
+<text id="t39" x="16" y="468.4" class="s" style="font-style:italic">Pin numbers are relative to the GPIO base.</text>
+<text id="t40" x="16" y="490.6" class="h">TIMING RULES OF THUMB</text>
+<line x1="16" y1="495.6" x2="316" y2="495.6" stroke="#cbd5e1" stroke-width="1"/>
+<circle cx="19" cy="508.8" r="1.8" fill="#64748b"/>
+<text id="t41" x="26" y="512.6" class="s"><tspan class="b">1 instruction = 1 PIO cycle</tspan>, <tspan class="c">[n]</tspan> adds n idle</text>
+<text id="t42" x="26" y="526.8" class="s">cycles after it (n ≤ 31 minus side-set bits)</text>
+<circle cx="19" cy="537.2" r="1.8" fill="#64748b"/>
+<text id="t43" x="26" y="541" class="s">Stalls (<tspan class="c">wait</tspan>, blocking <tspan class="c">pull</tspan>/<tspan class="c">push</tspan>, <tspan class="c">irq wait</tspan>)</text>
+<text id="t44" x="26" y="555.2" class="s">add time; the delay starts after the stall</text>
+<circle cx="19" cy="565.6" r="1.8" fill="#64748b"/>
+<text id="t45" x="26" y="569.4" class="s"><tspan class="c">.wrap</tspan> back to the top costs <tspan class="b">0 cycles</tspan>, <tspan class="c">jmp</tspan> 1</text>
+<circle cx="19" cy="579.8" r="1.8" fill="#64748b"/>
+<text id="t46" x="26" y="583.6" class="s"><tspan class="c">set x, N</tspan> + <tspan class="c">jmp x-- loop</tspan> runs the loop <tspan class="b">N + 1</tspan></text>
+<text id="t47" x="26" y="597.8" class="s">times (test before decrement)</text>
+<circle cx="19" cy="608.2" r="1.8" fill="#64748b"/>
+<text id="t48" x="26" y="612" class="s"><tspan class="b">f = clk_sys / (divider × cycles per period)</tspan></text>
+<circle cx="19" cy="622.4" r="1.8" fill="#64748b"/>
+<text id="t49" x="26" y="626.2" class="s">Slowest = clk_sys / (65536 × cycles): a 2052-</text>
+<text id="t50" x="26" y="640.4" class="s">cycle blink at 150 MHz bottoms out at <tspan class="b">1.115 Hz</tspan>;</text>
+<text id="t51" x="26" y="654.6" class="s">go lower with a bigger (32-bit) loop count</text>
+<circle cx="19" cy="665" r="1.8" fill="#64748b"/>
+<text id="t52" x="26" y="668.8" class="s">Fastest toggle: 2 cycles → 75 MHz at 150 MHz</text>
+<circle cx="19" cy="679.2" r="1.8" fill="#64748b"/>
+<text id="t53" x="26" y="683" class="s">Fractional divider: up to 1 clk_sys cycle of jitter</text>
+<text id="t54" x="16" y="705.2" class="h">AUTOPUSH / AUTOPULL</text>
+<line x1="16" y1="710.2" x2="316" y2="710.2" stroke="#cbd5e1" stroke-width="1"/>
+<circle cx="19" cy="723.4" r="1.8" fill="#64748b"/>
+<text id="t55" x="26" y="727.2" class="s"><tspan class="c">in</tspan> pushes / <tspan class="c">out</tspan> pulls by itself once the shift</text>
+<text id="t56" x="26" y="741.4" class="s">count reaches the threshold (1–32): no extra</text>
+<text id="t57" x="26" y="755.6" class="s">instruction; <tspan class="c">in</tspan> stalls on full RX, <tspan class="c">out</tspan> on empty TX</text>
+<circle cx="19" cy="766" r="1.8" fill="#64748b"/>
+<text id="t58" x="26" y="769.8" class="s">pioasm: <tspan class="c">.out 32 right auto 32</tspan> (<tspan class="c">.in</tspan> likewise)</text>
+<text id="t59" x="26" y="784" class="s">SDK: <tspan class="c">sm_config_set_out_shift(&amp;c, right, auto,</tspan></text>
+<text id="t60" x="26" y="798.2" class="s"><tspan class="c">thr)</tspan>, <tspan class="c">sm_config_set_in_shift(…)</tspan></text>
+<text id="t61" x="334" y="74" class="h">INSTRUCTION ENCODING (16 BITS)</text>
+<line x1="334" y1="79" x2="754" y2="79" stroke="#cbd5e1" stroke-width="1"/>
+<text id="t62" x="403.312" y="96" class="n" text-anchor="middle">15</text>
+<text id="t63" x="425.938" y="96" class="n" text-anchor="middle">14</text>
+<text id="t64" x="448.562" y="96" class="n" text-anchor="middle">13</text>
+<text id="t65" x="471.188" y="96" class="n" text-anchor="middle">12</text>
+<text id="t66" x="493.812" y="96" class="n" text-anchor="middle">11</text>
+<text id="t67" x="516.438" y="96" class="n" text-anchor="middle">10</text>
+<text id="t68" x="539.062" y="96" class="n" text-anchor="middle">9</text>
+<text id="t69" x="561.688" y="96" class="n" text-anchor="middle">8</text>
+<text id="t70" x="584.312" y="96" class="n" text-anchor="middle">7</text>
+<text id="t71" x="606.938" y="96" class="n" text-anchor="middle">6</text>
+<text id="t72" x="629.562" y="96" class="n" text-anchor="middle">5</text>
+<text id="t73" x="652.188" y="96" class="n" text-anchor="middle">4</text>
+<text id="t74" x="674.812" y="96" class="n" text-anchor="middle">3</text>
+<text id="t75" x="697.438" y="96" class="n" text-anchor="middle">2</text>
+<text id="t76" x="720.062" y="96" class="n" text-anchor="middle">1</text>
+<text id="t77" x="742.688" y="96" class="n" text-anchor="middle">0</text>
+<text id="t78" x="334" y="114" class="b2">JMP</text>
+<rect x="392.0" y="102" width="22.6" height="16" fill="#fef3c7" stroke="#d97706" stroke-width="0.8"/>
+<text id="t79" x="403.312" y="114" class="e" text-anchor="middle">0</text>
+<rect x="414.6" y="102" width="22.6" height="16" fill="#fef3c7" stroke="#d97706" stroke-width="0.8"/>
+<text id="t80" x="425.938" y="114" class="e" text-anchor="middle">0</text>
+<rect x="437.2" y="102" width="22.6" height="16" fill="#fef3c7" stroke="#d97706" stroke-width="0.8"/>
+<text id="t81" x="448.562" y="114" class="e" text-anchor="middle">0</text>
+<rect x="459.9" y="102" width="113.1" height="16" fill="#dbeafe" stroke="#3b82f6" stroke-width="0.8"/>
+<text id="t82" x="516.438" y="114" class="e" text-anchor="middle">Delay / side-set</text>
+<rect x="573.0" y="102" width="67.9" height="16" fill="#ffffff" stroke="#94a3b8" stroke-width="0.8"/>
+<text id="t83" x="606.938" y="114" class="e" text-anchor="middle">Condition</text>
+<rect x="640.9" y="102" width="113.1" height="16" fill="#ffffff" stroke="#94a3b8" stroke-width="0.8"/>
+<text id="t84" x="697.438" y="114" class="e" text-anchor="middle">Address</text>
+<text id="t85" x="334" y="130" class="b2">WAIT</text>
+<rect x="392.0" y="118" width="22.6" height="16" fill="#fef3c7" stroke="#d97706" stroke-width="0.8"/>
+<text id="t86" x="403.312" y="130" class="e" text-anchor="middle">0</text>
+<rect x="414.6" y="118" width="22.6" height="16" fill="#fef3c7" stroke="#d97706" stroke-width="0.8"/>
+<text id="t87" x="425.938" y="130" class="e" text-anchor="middle">0</text>
+<rect x="437.2" y="118" width="22.6" height="16" fill="#fef3c7" stroke="#d97706" stroke-width="0.8"/>
+<text id="t88" x="448.562" y="130" class="e" text-anchor="middle">1</text>
+<rect x="459.9" y="118" width="113.1" height="16" fill="#dbeafe" stroke="#3b82f6" stroke-width="0.8"/>
+<text id="t89" x="516.438" y="130" class="e" text-anchor="middle">Delay / side-set</text>
+<rect x="573.0" y="118" width="22.6" height="16" fill="#ffffff" stroke="#94a3b8" stroke-width="0.8"/>
+<text id="t90" x="584.312" y="130" class="e" text-anchor="middle">Pol</text>
+<rect x="595.6" y="118" width="45.2" height="16" fill="#ffffff" stroke="#94a3b8" stroke-width="0.8"/>
+<text id="t91" x="618.25" y="130" class="e" text-anchor="middle">Source</text>
+<rect x="640.9" y="118" width="113.1" height="16" fill="#ffffff" stroke="#94a3b8" stroke-width="0.8"/>
+<text id="t92" x="697.438" y="130" class="e" text-anchor="middle">Index</text>
+<text id="t93" x="334" y="146" class="b2">IN</text>
+<rect x="392.0" y="134" width="22.6" height="16" fill="#fef3c7" stroke="#d97706" stroke-width="0.8"/>
+<text id="t94" x="403.312" y="146" class="e" text-anchor="middle">0</text>
+<rect x="414.6" y="134" width="22.6" height="16" fill="#fef3c7" stroke="#d97706" stroke-width="0.8"/>
+<text id="t95" x="425.938" y="146" class="e" text-anchor="middle">1</text>
+<rect x="437.2" y="134" width="22.6" height="16" fill="#fef3c7" stroke="#d97706" stroke-width="0.8"/>
+<text id="t96" x="448.562" y="146" class="e" text-anchor="middle">0</text>
+<rect x="459.9" y="134" width="113.1" height="16" fill="#dbeafe" stroke="#3b82f6" stroke-width="0.8"/>
+<text id="t97" x="516.438" y="146" class="e" text-anchor="middle">Delay / side-set</text>
+<rect x="573.0" y="134" width="67.9" height="16" fill="#ffffff" stroke="#94a3b8" stroke-width="0.8"/>
+<text id="t98" x="606.938" y="146" class="e" text-anchor="middle">Source</text>
+<rect x="640.9" y="134" width="113.1" height="16" fill="#ffffff" stroke="#94a3b8" stroke-width="0.8"/>
+<text id="t99" x="697.438" y="146" class="e" text-anchor="middle">Bit count</text>
+<text id="t100" x="334" y="162" class="b2">OUT</text>
+<rect x="392.0" y="150" width="22.6" height="16" fill="#fef3c7" stroke="#d97706" stroke-width="0.8"/>
+<text id="t101" x="403.312" y="162" class="e" text-anchor="middle">0</text>
+<rect x="414.6" y="150" width="22.6" height="16" fill="#fef3c7" stroke="#d97706" stroke-width="0.8"/>
+<text id="t102" x="425.938" y="162" class="e" text-anchor="middle">1</text>
+<rect x="437.2" y="150" width="22.6" height="16" fill="#fef3c7" stroke="#d97706" stroke-width="0.8"/>
+<text id="t103" x="448.562" y="162" class="e" text-anchor="middle">1</text>
+<rect x="459.9" y="150" width="113.1" height="16" fill="#dbeafe" stroke="#3b82f6" stroke-width="0.8"/>
+<text id="t104" x="516.438" y="162" class="e" text-anchor="middle">Delay / side-set</text>
+<rect x="573.0" y="150" width="67.9" height="16" fill="#ffffff" stroke="#94a3b8" stroke-width="0.8"/>
+<text id="t105" x="606.938" y="162" class="e" text-anchor="middle">Destination</text>
+<rect x="640.9" y="150" width="113.1" height="16" fill="#ffffff" stroke="#94a3b8" stroke-width="0.8"/>
+<text id="t106" x="697.438" y="162" class="e" text-anchor="middle">Bit count</text>
+<text id="t107" x="334" y="178" class="b2">PUSH</text>
+<rect x="392.0" y="166" width="22.6" height="16" fill="#fef3c7" stroke="#d97706" stroke-width="0.8"/>
+<text id="t108" x="403.312" y="178" class="e" text-anchor="middle">1</text>
+<rect x="414.6" y="166" width="22.6" height="16" fill="#fef3c7" stroke="#d97706" stroke-width="0.8"/>
+<text id="t109" x="425.938" y="178" class="e" text-anchor="middle">0</text>
+<rect x="437.2" y="166" width="22.6" height="16" fill="#fef3c7" stroke="#d97706" stroke-width="0.8"/>
+<text id="t110" x="448.562" y="178" class="e" text-anchor="middle">0</text>
+<rect x="459.9" y="166" width="113.1" height="16" fill="#dbeafe" stroke="#3b82f6" stroke-width="0.8"/>
+<text id="t111" x="516.438" y="178" class="e" text-anchor="middle">Delay / side-set</text>
+<rect x="573.0" y="166" width="22.6" height="16" fill="#e2e8f0" stroke="#94a3b8" stroke-width="0.8"/>
+<text id="t112" x="584.312" y="178" class="ez" text-anchor="middle">0</text>
+<rect x="595.6" y="166" width="22.6" height="16" fill="#ffffff" stroke="#94a3b8" stroke-width="0.8"/>
+<text id="t113" x="606.938" y="178" class="e" text-anchor="middle">IfF</text>
+<rect x="618.2" y="166" width="22.6" height="16" fill="#ffffff" stroke="#94a3b8" stroke-width="0.8"/>
+<text id="t114" x="629.562" y="178" class="e" text-anchor="middle">Blk</text>
+<rect x="640.9" y="166" width="113.1" height="16" fill="#e2e8f0" stroke="#94a3b8" stroke-width="0.8"/>
+<text id="t115" x="652.188" y="178" class="ez" text-anchor="middle">0</text>
+<text id="t116" x="674.812" y="178" class="ez" text-anchor="middle">0</text>
+<text id="t117" x="697.438" y="178" class="ez" text-anchor="middle">0</text>
+<text id="t118" x="720.062" y="178" class="ez" text-anchor="middle">0</text>
+<text id="t119" x="742.688" y="178" class="ez" text-anchor="middle">0</text>
+<text id="t120" x="334" y="194" class="b2">PULL</text>
+<rect x="392.0" y="182" width="22.6" height="16" fill="#fef3c7" stroke="#d97706" stroke-width="0.8"/>
+<text id="t121" x="403.312" y="194" class="e" text-anchor="middle">1</text>
+<rect x="414.6" y="182" width="22.6" height="16" fill="#fef3c7" stroke="#d97706" stroke-width="0.8"/>
+<text id="t122" x="425.938" y="194" class="e" text-anchor="middle">0</text>
+<rect x="437.2" y="182" width="22.6" height="16" fill="#fef3c7" stroke="#d97706" stroke-width="0.8"/>
+<text id="t123" x="448.562" y="194" class="e" text-anchor="middle">0</text>
+<rect x="459.9" y="182" width="113.1" height="16" fill="#dbeafe" stroke="#3b82f6" stroke-width="0.8"/>
+<text id="t124" x="516.438" y="194" class="e" text-anchor="middle">Delay / side-set</text>
+<rect x="573.0" y="182" width="22.6" height="16" fill="#e2e8f0" stroke="#94a3b8" stroke-width="0.8"/>
+<text id="t125" x="584.312" y="194" class="ez" text-anchor="middle">1</text>
+<rect x="595.6" y="182" width="22.6" height="16" fill="#ffffff" stroke="#94a3b8" stroke-width="0.8"/>
+<text id="t126" x="606.938" y="194" class="e" text-anchor="middle">IfE</text>
+<rect x="618.2" y="182" width="22.6" height="16" fill="#ffffff" stroke="#94a3b8" stroke-width="0.8"/>
+<text id="t127" x="629.562" y="194" class="e" text-anchor="middle">Blk</text>
+<rect x="640.9" y="182" width="113.1" height="16" fill="#e2e8f0" stroke="#94a3b8" stroke-width="0.8"/>
+<text id="t128" x="652.188" y="194" class="ez" text-anchor="middle">0</text>
+<text id="t129" x="674.812" y="194" class="ez" text-anchor="middle">0</text>
+<text id="t130" x="697.438" y="194" class="ez" text-anchor="middle">0</text>
+<text id="t131" x="720.062" y="194" class="ez" text-anchor="middle">0</text>
+<text id="t132" x="742.688" y="194" class="ez" text-anchor="middle">0</text>
+<text id="t133" x="334" y="210" class="b2">MOV→RX</text>
+<rect x="392.0" y="198" width="22.6" height="16" fill="#fef3c7" stroke="#d97706" stroke-width="0.8"/>
+<text id="t134" x="403.312" y="210" class="e" text-anchor="middle">1</text>
+<rect x="414.6" y="198" width="22.6" height="16" fill="#fef3c7" stroke="#d97706" stroke-width="0.8"/>
+<text id="t135" x="425.938" y="210" class="e" text-anchor="middle">0</text>
+<rect x="437.2" y="198" width="22.6" height="16" fill="#fef3c7" stroke="#d97706" stroke-width="0.8"/>
+<text id="t136" x="448.562" y="210" class="e" text-anchor="middle">0</text>
+<rect x="459.9" y="198" width="113.1" height="16" fill="#dbeafe" stroke="#3b82f6" stroke-width="0.8"/>
+<text id="t137" x="516.438" y="210" class="e" text-anchor="middle">Delay / side-set</text>
+<rect x="573.0" y="198" width="90.5" height="16" fill="#e2e8f0" stroke="#94a3b8" stroke-width="0.8"/>
+<text id="t138" x="584.312" y="210" class="ez" text-anchor="middle">0</text>
+<text id="t139" x="606.938" y="210" class="ez" text-anchor="middle">0</text>
+<text id="t140" x="629.562" y="210" class="ez" text-anchor="middle">0</text>
+<text id="t141" x="652.188" y="210" class="ez" text-anchor="middle">1</text>
+<rect x="663.5" y="198" width="22.6" height="16" fill="#ffffff" stroke="#94a3b8" stroke-width="0.8"/>
+<text id="t142" x="674.812" y="210" class="e" text-anchor="middle">IdxI</text>
+<rect x="686.1" y="198" width="22.6" height="16" fill="#e2e8f0" stroke="#94a3b8" stroke-width="0.8"/>
+<text id="t143" x="697.438" y="210" class="ez" text-anchor="middle">0</text>
+<rect x="708.8" y="198" width="45.2" height="16" fill="#ffffff" stroke="#94a3b8" stroke-width="0.8"/>
+<text id="t144" x="731.375" y="210" class="e" text-anchor="middle">Index</text>
+<text id="t145" x="334" y="226" class="b2">MOV←RX</text>
+<rect x="392.0" y="214" width="22.6" height="16" fill="#fef3c7" stroke="#d97706" stroke-width="0.8"/>
+<text id="t146" x="403.312" y="226" class="e" text-anchor="middle">1</text>
+<rect x="414.6" y="214" width="22.6" height="16" fill="#fef3c7" stroke="#d97706" stroke-width="0.8"/>
+<text id="t147" x="425.938" y="226" class="e" text-anchor="middle">0</text>
+<rect x="437.2" y="214" width="22.6" height="16" fill="#fef3c7" stroke="#d97706" stroke-width="0.8"/>
+<text id="t148" x="448.562" y="226" class="e" text-anchor="middle">0</text>
+<rect x="459.9" y="214" width="113.1" height="16" fill="#dbeafe" stroke="#3b82f6" stroke-width="0.8"/>
+<text id="t149" x="516.438" y="226" class="e" text-anchor="middle">Delay / side-set</text>
+<rect x="573.0" y="214" width="90.5" height="16" fill="#e2e8f0" stroke="#94a3b8" stroke-width="0.8"/>
+<text id="t150" x="584.312" y="226" class="ez" text-anchor="middle">1</text>
+<text id="t151" x="606.938" y="226" class="ez" text-anchor="middle">0</text>
+<text id="t152" x="629.562" y="226" class="ez" text-anchor="middle">0</text>
+<text id="t153" x="652.188" y="226" class="ez" text-anchor="middle">1</text>
+<rect x="663.5" y="214" width="22.6" height="16" fill="#ffffff" stroke="#94a3b8" stroke-width="0.8"/>
+<text id="t154" x="674.812" y="226" class="e" text-anchor="middle">IdxI</text>
+<rect x="686.1" y="214" width="22.6" height="16" fill="#e2e8f0" stroke="#94a3b8" stroke-width="0.8"/>
+<text id="t155" x="697.438" y="226" class="ez" text-anchor="middle">0</text>
+<rect x="708.8" y="214" width="45.2" height="16" fill="#ffffff" stroke="#94a3b8" stroke-width="0.8"/>
+<text id="t156" x="731.375" y="226" class="e" text-anchor="middle">Index</text>
+<text id="t157" x="334" y="242" class="b2">MOV</text>
+<rect x="392.0" y="230" width="22.6" height="16" fill="#fef3c7" stroke="#d97706" stroke-width="0.8"/>
+<text id="t158" x="403.312" y="242" class="e" text-anchor="middle">1</text>
+<rect x="414.6" y="230" width="22.6" height="16" fill="#fef3c7" stroke="#d97706" stroke-width="0.8"/>
+<text id="t159" x="425.938" y="242" class="e" text-anchor="middle">0</text>
+<rect x="437.2" y="230" width="22.6" height="16" fill="#fef3c7" stroke="#d97706" stroke-width="0.8"/>
+<text id="t160" x="448.562" y="242" class="e" text-anchor="middle">1</text>
+<rect x="459.9" y="230" width="113.1" height="16" fill="#dbeafe" stroke="#3b82f6" stroke-width="0.8"/>
+<text id="t161" x="516.438" y="242" class="e" text-anchor="middle">Delay / side-set</text>
+<rect x="573.0" y="230" width="67.9" height="16" fill="#ffffff" stroke="#94a3b8" stroke-width="0.8"/>
+<text id="t162" x="606.938" y="242" class="e" text-anchor="middle">Destination</text>
+<rect x="640.9" y="230" width="45.2" height="16" fill="#ffffff" stroke="#94a3b8" stroke-width="0.8"/>
+<text id="t163" x="663.5" y="242" class="e" text-anchor="middle">Op</text>
+<rect x="686.1" y="230" width="67.9" height="16" fill="#ffffff" stroke="#94a3b8" stroke-width="0.8"/>
+<text id="t164" x="720.062" y="242" class="e" text-anchor="middle">Source</text>
+<text id="t165" x="334" y="258" class="b2">IRQ</text>
+<rect x="392.0" y="246" width="22.6" height="16" fill="#fef3c7" stroke="#d97706" stroke-width="0.8"/>
+<text id="t166" x="403.312" y="258" class="e" text-anchor="middle">1</text>
+<rect x="414.6" y="246" width="22.6" height="16" fill="#fef3c7" stroke="#d97706" stroke-width="0.8"/>
+<text id="t167" x="425.938" y="258" class="e" text-anchor="middle">1</text>
+<rect x="437.2" y="246" width="22.6" height="16" fill="#fef3c7" stroke="#d97706" stroke-width="0.8"/>
+<text id="t168" x="448.562" y="258" class="e" text-anchor="middle">0</text>
+<rect x="459.9" y="246" width="113.1" height="16" fill="#dbeafe" stroke="#3b82f6" stroke-width="0.8"/>
+<text id="t169" x="516.438" y="258" class="e" text-anchor="middle">Delay / side-set</text>
+<rect x="573.0" y="246" width="22.6" height="16" fill="#e2e8f0" stroke="#94a3b8" stroke-width="0.8"/>
+<text id="t170" x="584.312" y="258" class="ez" text-anchor="middle">0</text>
+<rect x="595.6" y="246" width="22.6" height="16" fill="#ffffff" stroke="#94a3b8" stroke-width="0.8"/>
+<text id="t171" x="606.938" y="258" class="e" text-anchor="middle">Clr</text>
+<rect x="618.2" y="246" width="22.6" height="16" fill="#ffffff" stroke="#94a3b8" stroke-width="0.8"/>
+<text id="t172" x="629.562" y="258" class="e" text-anchor="middle">Wait</text>
+<rect x="640.9" y="246" width="45.2" height="16" fill="#ffffff" stroke="#94a3b8" stroke-width="0.8"/>
+<text id="t173" x="663.5" y="258" class="e" text-anchor="middle">IdxMode</text>
+<rect x="686.1" y="246" width="67.9" height="16" fill="#ffffff" stroke="#94a3b8" stroke-width="0.8"/>
+<text id="t174" x="720.062" y="258" class="e" text-anchor="middle">Index</text>
+<text id="t175" x="334" y="274" class="b2">SET</text>
+<rect x="392.0" y="262" width="22.6" height="16" fill="#fef3c7" stroke="#d97706" stroke-width="0.8"/>
+<text id="t176" x="403.312" y="274" class="e" text-anchor="middle">1</text>
+<rect x="414.6" y="262" width="22.6" height="16" fill="#fef3c7" stroke="#d97706" stroke-width="0.8"/>
+<text id="t177" x="425.938" y="274" class="e" text-anchor="middle">1</text>
+<rect x="437.2" y="262" width="22.6" height="16" fill="#fef3c7" stroke="#d97706" stroke-width="0.8"/>
+<text id="t178" x="448.562" y="274" class="e" text-anchor="middle">1</text>
+<rect x="459.9" y="262" width="113.1" height="16" fill="#dbeafe" stroke="#3b82f6" stroke-width="0.8"/>
+<text id="t179" x="516.438" y="274" class="e" text-anchor="middle">Delay / side-set</text>
+<rect x="573.0" y="262" width="67.9" height="16" fill="#ffffff" stroke="#94a3b8" stroke-width="0.8"/>
+<text id="t180" x="606.938" y="274" class="e" text-anchor="middle">Destination</text>
+<rect x="640.9" y="262" width="113.1" height="16" fill="#ffffff" stroke="#94a3b8" stroke-width="0.8"/>
+<text id="t181" x="697.438" y="274" class="e" text-anchor="middle">Data</text>
+<text id="t182" x="334" y="293" class="b2">Condition</text>
+<text id="t183" x="404" y="293" class="s">000 always · 001 <tspan class="c">!x</tspan> · 010 <tspan class="c">x--</tspan> · 011 <tspan class="c">!y</tspan> · 100 <tspan class="c">y--</tspan> ·</text>
+<text id="t184" x="404" y="307.2" class="s">101 <tspan class="c">x!=y</tspan> · 110 <tspan class="c">pin</tspan> · 111 <tspan class="c">!osre</tspan>  (<tspan class="c">x--</tspan>/<tspan class="c">y--</tspan>: test, then dec)</text>
+<text id="t185" x="334" y="321.4" class="b2">WAIT src</text>
+<text id="t186" x="404" y="321.4" class="s">00 <tspan class="c">gpio</tspan> (absolute) · 01 <tspan class="c">pin</tspan> (IN base + n) · 10 <tspan class="c">irq</tspan> · 11 <tspan class="c">jmppin</tspan></text>
+<text id="t187" x="334" y="335.6" class="b2">IN src</text>
+<text id="t188" x="404" y="335.6" class="s">000 <tspan class="c">pins</tspan> · 001 <tspan class="c">x</tspan> · 010 <tspan class="c">y</tspan> · 011 <tspan class="c">null</tspan> · 110 <tspan class="c">isr</tspan> · 111 <tspan class="c">osr</tspan></text>
+<text id="t189" x="334" y="349.8" class="b2">OUT dest</text>
+<text id="t190" x="404" y="349.8" class="s">000 <tspan class="c">pins</tspan> · 001 <tspan class="c">x</tspan> · 010 <tspan class="c">y</tspan> · 011 <tspan class="c">null</tspan> · 100 <tspan class="c">pindirs</tspan> · 101 <tspan class="c">pc</tspan> ·</text>
+<text id="t191" x="404" y="364" class="s">110 <tspan class="c">isr</tspan> · 111 <tspan class="c">exec</tspan>        Bit count 1–32 (32 encoded as 00000)</text>
+<text id="t192" x="334" y="378.2" class="b2">MOV dest</text>
+<text id="t193" x="404" y="378.2" class="s">000 <tspan class="c">pins</tspan> · 001 <tspan class="c">x</tspan> · 010 <tspan class="c">y</tspan> · 011 <tspan class="c">pindirs</tspan> · 100 <tspan class="c">exec</tspan> · 101 <tspan class="c">pc</tspan> ·</text>
+<text id="t194" x="404" y="392.4" class="s">110 <tspan class="c">isr</tspan> · 111 <tspan class="c">osr</tspan>   (to ISR/OSR also resets its shift count)</text>
+<text id="t195" x="334" y="406.6" class="b2">MOV op</text>
+<text id="t196" x="404" y="406.6" class="s">00 none · 01 invert <tspan class="c">!</tspan>/<tspan class="c">~</tspan> · 10 bit-reverse <tspan class="c">::</tspan></text>
+<text id="t197" x="334" y="420.8" class="b2">MOV src</text>
+<text id="t198" x="404" y="420.8" class="s">000 <tspan class="c">pins</tspan> · 001 <tspan class="c">x</tspan> · 010 <tspan class="c">y</tspan> · 011 <tspan class="c">null</tspan> · 101 <tspan class="c">status</tspan> · 110 <tspan class="c">isr</tspan> · 111 <tspan class="c">osr</tspan></text>
+<text id="t199" x="334" y="435" class="b2">IRQ mode</text>
+<text id="t200" x="404" y="435" class="s">00 this block · 01 <tspan class="c">prev</tspan> block · 10 <tspan class="c">rel</tspan> (+ SM id) · 11 <tspan class="c">next</tspan> block</text>
+<text id="t201" x="334" y="449.2" class="b2">SET dest</text>
+<text id="t202" x="404" y="449.2" class="s">000 <tspan class="c">pins</tspan> · 001 <tspan class="c">x</tspan> · 010 <tspan class="c">y</tspan> · 100 <tspan class="c">pindirs</tspan>   Data 0–31</text>
+<text id="t203" x="334" y="471.4" class="h">THE DELAY / SIDE-SET FIELD (BITS 12–8)</text>
+<line x1="334" y1="476.4" x2="754" y2="476.4" stroke="#cbd5e1" stroke-width="1"/>
+<text id="t204" x="334" y="493.4" class="n2">.side_set</text>
+<text id="t205" x="431.5" y="493.4" class="n2" text-anchor="middle">bits 12 ··· 8</text>
+<text id="t206" x="505" y="493.4" class="n2" text-anchor="middle">delay</text>
+<text id="t207" x="549" y="493.4" class="n2">.side_set</text>
+<text id="t208" x="646.5" y="493.4" class="n2" text-anchor="middle">bits 12 ··· 8</text>
+<text id="t209" x="720" y="493.4" class="n2" text-anchor="middle">delay</text>
+<text id="t210" x="334" y="509.4" class="c">(none)</text>
+<rect x="384" y="498.4" width="19" height="13" fill="#dbeafe" stroke="#3b82f6" stroke-width="0.8"/>
+<text id="t211" x="393.5" y="508.9" class="ez" text-anchor="middle">D</text>
+<rect x="403" y="498.4" width="19" height="13" fill="#dbeafe" stroke="#3b82f6" stroke-width="0.8"/>
+<text id="t212" x="412.5" y="508.9" class="ez" text-anchor="middle">D</text>
+<rect x="422" y="498.4" width="19" height="13" fill="#dbeafe" stroke="#3b82f6" stroke-width="0.8"/>
+<text id="t213" x="431.5" y="508.9" class="ez" text-anchor="middle">D</text>
+<rect x="441" y="498.4" width="19" height="13" fill="#dbeafe" stroke="#3b82f6" stroke-width="0.8"/>
+<text id="t214" x="450.5" y="508.9" class="ez" text-anchor="middle">D</text>
+<rect x="460" y="498.4" width="19" height="13" fill="#dbeafe" stroke="#3b82f6" stroke-width="0.8"/>
+<text id="t215" x="469.5" y="508.9" class="ez" text-anchor="middle">D</text>
+<text id="t216" x="505" y="509.4" class="s" text-anchor="middle">31</text>
+<text id="t217" x="334" y="524.4" class="c">1</text>
+<rect x="384" y="513.4" width="19" height="13" fill="#fef3c7" stroke="#d97706" stroke-width="0.8"/>
+<text id="t218" x="393.5" y="523.9" class="ez" text-anchor="middle">S</text>
+<rect x="403" y="513.4" width="19" height="13" fill="#dbeafe" stroke="#3b82f6" stroke-width="0.8"/>
+<text id="t219" x="412.5" y="523.9" class="ez" text-anchor="middle">D</text>
+<rect x="422" y="513.4" width="19" height="13" fill="#dbeafe" stroke="#3b82f6" stroke-width="0.8"/>
+<text id="t220" x="431.5" y="523.9" class="ez" text-anchor="middle">D</text>
+<rect x="441" y="513.4" width="19" height="13" fill="#dbeafe" stroke="#3b82f6" stroke-width="0.8"/>
+<text id="t221" x="450.5" y="523.9" class="ez" text-anchor="middle">D</text>
+<rect x="460" y="513.4" width="19" height="13" fill="#dbeafe" stroke="#3b82f6" stroke-width="0.8"/>
+<text id="t222" x="469.5" y="523.9" class="ez" text-anchor="middle">D</text>
+<text id="t223" x="505" y="524.4" class="s" text-anchor="middle">15</text>
+<text id="t224" x="549" y="524.4" class="c">1 opt</text>
+<rect x="599" y="513.4" width="19" height="13" fill="#e2e8f0" stroke="#94a3b8" stroke-width="0.8"/>
+<text id="t225" x="608.5" y="523.9" class="ez" text-anchor="middle">E</text>
+<rect x="618" y="513.4" width="19" height="13" fill="#fef3c7" stroke="#d97706" stroke-width="0.8"/>
+<text id="t226" x="627.5" y="523.9" class="ez" text-anchor="middle">S</text>
+<rect x="637" y="513.4" width="19" height="13" fill="#dbeafe" stroke="#3b82f6" stroke-width="0.8"/>
+<text id="t227" x="646.5" y="523.9" class="ez" text-anchor="middle">D</text>
+<rect x="656" y="513.4" width="19" height="13" fill="#dbeafe" stroke="#3b82f6" stroke-width="0.8"/>
+<text id="t228" x="665.5" y="523.9" class="ez" text-anchor="middle">D</text>
+<rect x="675" y="513.4" width="19" height="13" fill="#dbeafe" stroke="#3b82f6" stroke-width="0.8"/>
+<text id="t229" x="684.5" y="523.9" class="ez" text-anchor="middle">D</text>
+<text id="t230" x="720" y="524.4" class="s" text-anchor="middle">7</text>
+<text id="t231" x="334" y="539.4" class="c">2</text>
+<rect x="384" y="528.4" width="19" height="13" fill="#fef3c7" stroke="#d97706" stroke-width="0.8"/>
+<text id="t232" x="393.5" y="538.9" class="ez" text-anchor="middle">S</text>
+<rect x="403" y="528.4" width="19" height="13" fill="#fef3c7" stroke="#d97706" stroke-width="0.8"/>
+<text id="t233" x="412.5" y="538.9" class="ez" text-anchor="middle">S</text>
+<rect x="422" y="528.4" width="19" height="13" fill="#dbeafe" stroke="#3b82f6" stroke-width="0.8"/>
+<text id="t234" x="431.5" y="538.9" class="ez" text-anchor="middle">D</text>
+<rect x="441" y="528.4" width="19" height="13" fill="#dbeafe" stroke="#3b82f6" stroke-width="0.8"/>
+<text id="t235" x="450.5" y="538.9" class="ez" text-anchor="middle">D</text>
+<rect x="460" y="528.4" width="19" height="13" fill="#dbeafe" stroke="#3b82f6" stroke-width="0.8"/>
+<text id="t236" x="469.5" y="538.9" class="ez" text-anchor="middle">D</text>
+<text id="t237" x="505" y="539.4" class="s" text-anchor="middle">7</text>
+<text id="t238" x="549" y="539.4" class="c">2 opt</text>
+<rect x="599" y="528.4" width="19" height="13" fill="#e2e8f0" stroke="#94a3b8" stroke-width="0.8"/>
+<text id="t239" x="608.5" y="538.9" class="ez" text-anchor="middle">E</text>
+<rect x="618" y="528.4" width="19" height="13" fill="#fef3c7" stroke="#d97706" stroke-width="0.8"/>
+<text id="t240" x="627.5" y="538.9" class="ez" text-anchor="middle">S</text>
+<rect x="637" y="528.4" width="19" height="13" fill="#fef3c7" stroke="#d97706" stroke-width="0.8"/>
+<text id="t241" x="646.5" y="538.9" class="ez" text-anchor="middle">S</text>
+<rect x="656" y="528.4" width="19" height="13" fill="#dbeafe" stroke="#3b82f6" stroke-width="0.8"/>
+<text id="t242" x="665.5" y="538.9" class="ez" text-anchor="middle">D</text>
+<rect x="675" y="528.4" width="19" height="13" fill="#dbeafe" stroke="#3b82f6" stroke-width="0.8"/>
+<text id="t243" x="684.5" y="538.9" class="ez" text-anchor="middle">D</text>
+<text id="t244" x="720" y="539.4" class="s" text-anchor="middle">3</text>
+<text id="t245" x="334" y="554.4" class="c">3</text>
+<rect x="384" y="543.4" width="19" height="13" fill="#fef3c7" stroke="#d97706" stroke-width="0.8"/>
+<text id="t246" x="393.5" y="553.9" class="ez" text-anchor="middle">S</text>
+<rect x="403" y="543.4" width="19" height="13" fill="#fef3c7" stroke="#d97706" stroke-width="0.8"/>
+<text id="t247" x="412.5" y="553.9" class="ez" text-anchor="middle">S</text>
+<rect x="422" y="543.4" width="19" height="13" fill="#fef3c7" stroke="#d97706" stroke-width="0.8"/>
+<text id="t248" x="431.5" y="553.9" class="ez" text-anchor="middle">S</text>
+<rect x="441" y="543.4" width="19" height="13" fill="#dbeafe" stroke="#3b82f6" stroke-width="0.8"/>
+<text id="t249" x="450.5" y="553.9" class="ez" text-anchor="middle">D</text>
+<rect x="460" y="543.4" width="19" height="13" fill="#dbeafe" stroke="#3b82f6" stroke-width="0.8"/>
+<text id="t250" x="469.5" y="553.9" class="ez" text-anchor="middle">D</text>
+<text id="t251" x="505" y="554.4" class="s" text-anchor="middle">3</text>
+<text id="t252" x="549" y="554.4" class="c">3 opt</text>
+<rect x="599" y="543.4" width="19" height="13" fill="#e2e8f0" stroke="#94a3b8" stroke-width="0.8"/>
+<text id="t253" x="608.5" y="553.9" class="ez" text-anchor="middle">E</text>
+<rect x="618" y="543.4" width="19" height="13" fill="#fef3c7" stroke="#d97706" stroke-width="0.8"/>
+<text id="t254" x="627.5" y="553.9" class="ez" text-anchor="middle">S</text>
+<rect x="637" y="543.4" width="19" height="13" fill="#fef3c7" stroke="#d97706" stroke-width="0.8"/>
+<text id="t255" x="646.5" y="553.9" class="ez" text-anchor="middle">S</text>
+<rect x="656" y="543.4" width="19" height="13" fill="#fef3c7" stroke="#d97706" stroke-width="0.8"/>
+<text id="t256" x="665.5" y="553.9" class="ez" text-anchor="middle">S</text>
+<rect x="675" y="543.4" width="19" height="13" fill="#dbeafe" stroke="#3b82f6" stroke-width="0.8"/>
+<text id="t257" x="684.5" y="553.9" class="ez" text-anchor="middle">D</text>
+<text id="t258" x="720" y="554.4" class="s" text-anchor="middle">1</text>
+<text id="t259" x="334" y="569.4" class="c">4</text>
+<rect x="384" y="558.4" width="19" height="13" fill="#fef3c7" stroke="#d97706" stroke-width="0.8"/>
+<text id="t260" x="393.5" y="568.9" class="ez" text-anchor="middle">S</text>
+<rect x="403" y="558.4" width="19" height="13" fill="#fef3c7" stroke="#d97706" stroke-width="0.8"/>
+<text id="t261" x="412.5" y="568.9" class="ez" text-anchor="middle">S</text>
+<rect x="422" y="558.4" width="19" height="13" fill="#fef3c7" stroke="#d97706" stroke-width="0.8"/>
+<text id="t262" x="431.5" y="568.9" class="ez" text-anchor="middle">S</text>
+<rect x="441" y="558.4" width="19" height="13" fill="#fef3c7" stroke="#d97706" stroke-width="0.8"/>
+<text id="t263" x="450.5" y="568.9" class="ez" text-anchor="middle">S</text>
+<rect x="460" y="558.4" width="19" height="13" fill="#dbeafe" stroke="#3b82f6" stroke-width="0.8"/>
+<text id="t264" x="469.5" y="568.9" class="ez" text-anchor="middle">D</text>
+<text id="t265" x="505" y="569.4" class="s" text-anchor="middle">1</text>
+<text id="t266" x="549" y="569.4" class="c">4 opt</text>
+<rect x="599" y="558.4" width="19" height="13" fill="#e2e8f0" stroke="#94a3b8" stroke-width="0.8"/>
+<text id="t267" x="608.5" y="568.9" class="ez" text-anchor="middle">E</text>
+<rect x="618" y="558.4" width="19" height="13" fill="#fef3c7" stroke="#d97706" stroke-width="0.8"/>
+<text id="t268" x="627.5" y="568.9" class="ez" text-anchor="middle">S</text>
+<rect x="637" y="558.4" width="19" height="13" fill="#fef3c7" stroke="#d97706" stroke-width="0.8"/>
+<text id="t269" x="646.5" y="568.9" class="ez" text-anchor="middle">S</text>
+<rect x="656" y="558.4" width="19" height="13" fill="#fef3c7" stroke="#d97706" stroke-width="0.8"/>
+<text id="t270" x="665.5" y="568.9" class="ez" text-anchor="middle">S</text>
+<rect x="675" y="558.4" width="19" height="13" fill="#fef3c7" stroke="#d97706" stroke-width="0.8"/>
+<text id="t271" x="684.5" y="568.9" class="ez" text-anchor="middle">S</text>
+<text id="t272" x="720" y="569.4" class="s" text-anchor="middle">0</text>
+<text id="t273" x="334" y="584.4" class="c">5</text>
+<rect x="384" y="573.4" width="19" height="13" fill="#fef3c7" stroke="#d97706" stroke-width="0.8"/>
+<text id="t274" x="393.5" y="583.9" class="ez" text-anchor="middle">S</text>
+<rect x="403" y="573.4" width="19" height="13" fill="#fef3c7" stroke="#d97706" stroke-width="0.8"/>
+<text id="t275" x="412.5" y="583.9" class="ez" text-anchor="middle">S</text>
+<rect x="422" y="573.4" width="19" height="13" fill="#fef3c7" stroke="#d97706" stroke-width="0.8"/>
+<text id="t276" x="431.5" y="583.9" class="ez" text-anchor="middle">S</text>
+<rect x="441" y="573.4" width="19" height="13" fill="#fef3c7" stroke="#d97706" stroke-width="0.8"/>
+<text id="t277" x="450.5" y="583.9" class="ez" text-anchor="middle">S</text>
+<rect x="460" y="573.4" width="19" height="13" fill="#fef3c7" stroke="#d97706" stroke-width="0.8"/>
+<text id="t278" x="469.5" y="583.9" class="ez" text-anchor="middle">S</text>
+<text id="t279" x="505" y="584.4" class="s" text-anchor="middle">0</text>
+<circle cx="337" cy="596.6" r="1.8" fill="#64748b"/>
+<text id="t280" x="344" y="600.4" class="s"><tspan class="b">S</tspan> side-set bit, <tspan class="b">E</tspan> enable bit (<tspan class="c">opt</tspan> only: no <tspan class="c">side</tspan> = pins untouched),</text>
+<text id="t281" x="344" y="614" class="s"><tspan class="b">D</tspan> delay bit. Without <tspan class="c">opt</tspan> every instruction needs a <tspan class="c">side</tspan> value.</text>
+<circle cx="337" cy="623.8" r="1.8" fill="#64748b"/>
+<text id="t282" x="344" y="627.6" class="s">Side-set changes the pins at the <tspan class="b">start</tspan> of the instruction, even if it stalls.</text>
+<text id="t283" x="334" y="647.2" class="h">RP2350 ADDITIONS (PIO VERSION 1)</text>
+<line x1="334" y1="652.2" x2="754" y2="652.2" stroke="#cbd5e1" stroke-width="1"/>
+<circle cx="337" cy="665.4" r="1.8" fill="#64748b"/>
+<text id="t284" x="344" y="669.2" class="s">3rd PIO block (12 SMs) and GPIO base 0/16 for the 48-pin RP2350B</text>
+<circle cx="337" cy="679.6" r="1.8" fill="#64748b"/>
+<text id="t285" x="344" y="683.4" class="s"><tspan class="c">wait 1 jmppin + n</tspan>: wait on the JMP pin + 0..3, own per-SM mapping</text>
+<circle cx="337" cy="693.8" r="1.8" fill="#64748b"/>
+<text id="t286" x="344" y="697.6" class="s"><tspan class="c">mov pindirs, src</tspan>  e.g. <tspan class="c">mov pindirs, ~null</tspan> = all OUT pins outputs</text>
+<circle cx="337" cy="708" r="1.8" fill="#64748b"/>
+<text id="t287" x="344" y="711.8" class="s"><tspan class="c">irq next 2</tspan> / <tspan class="c">wait 1 irq prev 0</tspan>: IRQ flags of the neighbour block</text>
+<circle cx="337" cy="722.2" r="1.8" fill="#64748b"/>
+<text id="t288" x="344" y="726" class="s"><tspan class="c">mov rxfifo[y|0-3], isr</tspan> (put) / <tspan class="c">mov osr, rxfifo[y|0-3]</tspan> (get):</text>
+<text id="t289" x="344" y="740.2" class="s">RX FIFO as 4 random-access registers. <tspan class="c">.fifo</tspan> modes:</text>
+<text id="t290" x="344" y="754.4" class="s"><tspan class="c">txput</tspan> SM writes status, CPU reads <tspan class="c">rxf_putget[sm][n]</tspan></text>
+<text id="t291" x="344" y="768.6" class="s"><tspan class="c">txget</tspan> CPU writes config, SM reads · <tspan class="c">putget</tspan> SM scratch only</text>
+<circle cx="337" cy="779" r="1.8" fill="#64748b"/>
+<text id="t292" x="344" y="782.8" class="s"><tspan class="c">.mov_status irq set n</tspan> → <tspan class="c">mov x, status</tspan> tests an IRQ flag</text>
+<circle cx="337" cy="793.2" r="1.8" fill="#64748b"/>
+<text id="t293" x="344" y="797" class="s">All 8 IRQ flags to CPU interrupts · IN_COUNT masks <tspan class="c">mov x, pins</tspan></text>
+<text id="t294" x="772" y="74" class="h">INSTRUCTIONS  (all take <tspan class="c">side v</tspan> and <tspan class="c">[delay]</tspan>)</text>
+<line x1="772" y1="79" x2="1172" y2="79" stroke="#cbd5e1" stroke-width="1"/>
+<text id="t295" x="772" y="96" class="c">jmp (cond) label</text>
+<text id="t296" x="942" y="96" class="s">jump if cond; delay applies either way</text>
+<text id="t297" x="772" y="110.2" class="c">wait 0|1 gpio n</text>
+<text id="t298" x="942" y="110.2" class="s">stall until absolute GPIO n is 0/1</text>
+<text id="t299" x="772" y="124.4" class="c">wait 0|1 pin n</text>
+<text id="t300" x="942" y="124.4" class="s">… IN-mapped pin n  ·  <tspan class="c">jmppin (+n)</tspan></text>
+<text id="t301" x="772" y="138.6" class="c">wait 0|1 irq n (rel)</text>
+<text id="t302" x="942" y="138.6" class="s">… IRQ flag n; <tspan class="c">wait 1</tspan> clears it again</text>
+<text id="t303" x="772" y="152.8" class="c">in src, n</text>
+<text id="t304" x="942" y="152.8" class="s">shift n bits (1–32) from src into ISR</text>
+<text id="t305" x="772" y="167" class="c">out dest, n</text>
+<text id="t306" x="942" y="167" class="s">shift n bits out of OSR into dest</text>
+<text id="t307" x="772" y="181.2" class="c">push (iffull) (noblock)</text>
+<text id="t308" x="942" y="181.2" class="s">ISR → RX FIFO, clear ISR (<tspan class="c">block</tspan> default)</text>
+<text id="t309" x="772" y="195.4" class="c">pull (ifempty) (noblock)</text>
+<text id="t310" x="942" y="195.4" class="s">TX FIFO → OSR; <tspan class="c">noblock</tspan> + empty: OSR = X</text>
+<text id="t311" x="772" y="209.6" class="c">mov dest, (op) src</text>
+<text id="t312" x="942" y="209.6" class="s">copy, optionally <tspan class="c">!</tspan>/<tspan class="c">~</tspan> inverted or <tspan class="c">::</tspan> reversed</text>
+<text id="t313" x="772" y="223.8" class="c">irq (set|wait|clear) n</text>
+<text id="t314" x="942" y="223.8" class="s">raise / raise and wait for clear / clear</text>
+<text id="t315" x="772" y="238" class="c">set dest, v</text>
+<text id="t316" x="942" y="238" class="s">write 0–31 to pins, pindirs, x or y</text>
+<text id="t317" x="772" y="252.2" class="c">nop</text>
+<text id="t318" x="942" y="252.2" class="s">= <tspan class="c">mov y, y</tspan>: 1 cycle, carries side-set/delay</text>
+<text id="t319" x="772" y="274.4" class="h">ASSEMBLER DIRECTIVES (pioasm)</text>
+<line x1="772" y1="279.4" x2="1172" y2="279.4" stroke="#cbd5e1" stroke-width="1"/>
+<text id="t320" x="772" y="296.4" class="c">.program name</text>
+<text id="t321" x="1010" y="296.4" class="s">starts <tspan class="c">name_program</tspan></text>
+<text id="t322" x="772" y="310.6" class="c">.pio_version 0|1</text>
+<text id="t323" x="1010" y="310.6" class="s">RP2040 | RP2350 (default 1)</text>
+<text id="t324" x="772" y="324.8" class="c">.origin n</text>
+<text id="t325" x="1010" y="324.8" class="s">load at offset n</text>
+<text id="t326" x="772" y="339" class="c">.side_set n (opt) (pindirs)</text>
+<text id="t327" x="1010" y="339" class="s">see the side-set table</text>
+<text id="t328" x="772" y="353.2" class="c">.wrap_target / .wrap</text>
+<text id="t329" x="1010" y="353.2" class="s">0-cycle loop</text>
+<text id="t330" x="772" y="367.4" class="c">.define (public) SYM v</text>
+<text id="t331" x="1010" y="367.4" class="s">public → <tspan class="c">name_SYM</tspan></text>
+<text id="t332" x="772" y="381.6" class="c">public label:</text>
+<text id="t333" x="1010" y="381.6" class="s">→ <tspan class="c">name_offset_label</tspan></text>
+<text id="t334" x="772" y="395.8" class="c">.fifo txrx|tx|rx|txput|txget|putget</text>
+<text id="t335" x="1010" y="395.8" class="s">FIFO join mode</text>
+<text id="t336" x="772" y="410" class="c">.in/.out n (left|right) (auto) (t)</text>
+<text id="t337" x="1010" y="410" class="s">count, dir, auto, thr</text>
+<text id="t338" x="772" y="424.2" class="c">.set n · .clock_div d · .word v</text>
+<text id="t339" x="1010" y="424.2" class="s">SET count · divider · raw instr</text>
+<text id="t340" x="772" y="438.4" class="c">% c-sdk { … %}</text>
+<text id="t341" x="1010" y="438.4" class="s">C into the .pio.h</text>
+<text id="t342" x="772" y="452.6" class="c">; or // or /* */</text>
+<text id="t343" x="1010" y="452.6" class="s">comments</text>
+<text id="t344" x="772" y="474.8" class="h">PICO SDK: A TYPICAL PROGRAM</text>
+<line x1="772" y1="479.8" x2="1172" y2="479.8" stroke="#cbd5e1" stroke-width="1"/>
+<rect x="772" y="495.8" width="400" height="220.8" rx="4" fill="#f8fafc" stroke="#cbd5e1"/>
+<text id="t345" x="779" y="508.8" class="k" xml:space="preserve"><tspan class="k">#include "hardware/pio.h"</tspan></text>
+<text id="t346" x="779" y="521.2" class="k" xml:space="preserve"><tspan class="k">#include "blink.pio.h"             </tspan><tspan class="g">// made by pioasm</tspan></text>
+<text id="t347" x="779" y="533.6" class="k" xml:space="preserve"><tspan class="k">PIO pio; uint sm, offset;</tspan></text>
+<text id="t348" x="779" y="546" class="k" xml:space="preserve"><tspan class="k"></tspan><tspan class="g">// find block + SM + room, set GPIO base 16 if pin &gt; 31</tspan></text>
+<text id="t349" x="779" y="558.4" class="k" xml:space="preserve"><tspan class="k">bool ok = pio_claim_free_sm_and_add_program_for_gpio_range(</tspan></text>
+<text id="t350" x="779" y="570.8" class="k" xml:space="preserve"><tspan class="k">        &amp;blink_program, &amp;pio, &amp;sm, &amp;offset, pin, 1, true);</tspan></text>
+<text id="t351" x="779" y="583.2" class="k" xml:space="preserve"><tspan class="k">pio_gpio_init(pio, pin);           </tspan><tspan class="g">// pin belongs to PIO</tspan></text>
+<text id="t352" x="779" y="595.6" class="k" xml:space="preserve"><tspan class="k">pio_sm_set_consecutive_pindirs(pio, sm, pin, 1, true);</tspan></text>
+<text id="t353" x="779" y="608" class="k" xml:space="preserve"><tspan class="k">pio_sm_config c = blink_program_get_default_config(offset);</tspan></text>
+<text id="t354" x="779" y="620.4" class="k" xml:space="preserve"><tspan class="k">sm_config_set_set_pins(&amp;c, pin, 1);  </tspan><tspan class="g">// _out_pins _in_pins</tspan></text>
+<text id="t355" x="779" y="632.8" class="k" xml:space="preserve"><tspan class="k">sm_config_set_sideset_pins(&amp;c, pin); </tspan><tspan class="g">// _jmp_pin</tspan></text>
+<text id="t356" x="779" y="645.2" class="k" xml:space="preserve"><tspan class="k">sm_config_set_clkdiv(&amp;c, 7500.0f);   </tspan><tspan class="g">// or _int_frac8(i, f)</tspan></text>
+<text id="t357" x="779" y="657.6" class="k" xml:space="preserve"><tspan class="k">sm_config_set_out_shift(&amp;c, true, true, 32); </tspan><tspan class="g">// _in_shift</tspan></text>
+<text id="t358" x="779" y="670" class="k" xml:space="preserve"><tspan class="k">pio_sm_init(pio, sm, offset, &amp;c);    </tspan><tspan class="g">// load config, PC</tspan></text>
+<text id="t359" x="779" y="682.4" class="k" xml:space="preserve"><tspan class="k">pio_sm_set_enabled(pio, sm, true);   </tspan><tspan class="g">// go!</tspan></text>
+<text id="t360" x="779" y="694.8" class="k" xml:space="preserve"><tspan class="k">pio_sm_put_blocking(pio, sm, word);  </tspan><tspan class="g">// CPU → TX FIFO</tspan></text>
+<text id="t361" x="779" y="707.2" class="k" xml:space="preserve"><tspan class="k">uint32_t v = pio_sm_get_blocking(pio, sm); </tspan><tspan class="g">// RX → CPU</tspan></text>
+<text id="t362" x="772" y="731.6" class="h">CMAKE</text>
+<line x1="772" y1="736.6" x2="1172" y2="736.6" stroke="#cbd5e1" stroke-width="1"/>
+<rect x="772" y="752.6" width="400" height="34.8" rx="4" fill="#f8fafc" stroke="#cbd5e1"/>
+<text id="t363" x="779" y="765.6" class="k" xml:space="preserve"><tspan class="k">pico_generate_pio_header(main ${CMAKE_CURRENT_LIST_DIR}/blink.pio)</tspan></text>
+<text id="t364" x="779" y="778" class="k" xml:space="preserve"><tspan class="k">target_link_libraries(main pico_stdlib hardware_pio)</tspan></text>
+<text id="t365" x="16" y="830" class="" font-size="10" fill="#94a3b8">Sources: RP2350 datasheet chapter 11 (PIO) · Pico SDK 2.3.1 hardware/pio.h</text>
+<text id="t366" x="1172" y="830" class="" text-anchor="end" font-size="11" fill="#94a3b8">© STM32World</text>
+</svg>
