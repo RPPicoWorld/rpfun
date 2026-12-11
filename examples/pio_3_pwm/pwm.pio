@@ -1,0 +1,164 @@
+; PIO lesson 3: PWM by hand, with the high and low times sent by the CPU.
+;
+; Lessons 1 and 2 had their timing baked into the program (delays and loop
+; counts from "set"), and lesson 1b sent one number to the state machine,
+; once, at start-up. Here the CPU keeps sending new values while the program
+; runs, through the TX FIFO, and the state machine picks up the newest one at
+; the start of every PWM period without ever stopping.
+;
+; How data gets from the CPU to the state machine:
+;
+;   CPU                TX FIFO (4 words)         state machine
+;   pio_sm_put() ----> [ ][ ][ ][ ] ----pull---> OSR ----out----> X, Y, pins...
+;
+; - pio_sm_put_blocking() writes one 32-bit word into the TX FIFO. If the
+;   FIFO is full (4 words waiting) it waits until the state machine has pulled
+;   one. pio_sm_put() doesn't wait: if the FIFO is full the word is lost.
+; - "pull" moves the oldest word from the TX FIFO into the OSR (Output Shift
+;   Register).
+;     pull block    (the default, same as plain "pull") waits for a word if
+;                   the FIFO is empty: the state machine stalls.
+;     pull noblock  doesn't wait: if the FIFO is empty it copies X into the
+;                   OSR instead ("mov osr, x").
+; - "out <dest>, <n>" shifts n bits out of the OSR into a destination (X, Y,
+;   pins, ...). With the shift direction set to right (the default) the
+;   lowest bits come out first.
+;
+; The word from the CPU holds two 16-bit counts:
+;
+;   bit 31            16 15             0
+;      [  LOW  count    ][  HIGH  count   ]
+;
+; The OSR shifts right, so the first "out y, 16" gets HIGH and the second
+; gets LOW.
+;
+; Keeping the last value: "mov x, osr" saves the whole word in X before it
+; is shifted away. When the CPU has nothing new to say, "pull noblock" finds
+; the FIFO empty and copies X back into the OSR, so the same high and low
+; times are used again. With "pull block" the PWM would stop dead after every
+; period until the CPU sent another word.
+;
+; Counting the cycles (H = HIGH count, L = LOW count):
+;
+;   out y, 16  side 1     1 cycle          pin high
+;   jmp y-- high_loop     H + 1 cycles     pin stays high
+;                         -----
+;                         H + 2 cycles high
+;
+;   out y, 16  side 0     1 cycle          pin low
+;   jmp y-- low_loop      L + 1 cycles     pin stays low
+;   .wrap                 0 cycles
+;   pull noblock          1 cycle          pin stays low
+;   mov x, osr            1 cycle          pin stays low
+;                         -----
+;                         L + 4 cycles low
+;
+;   one PWM period        H + L + 6 cycles
+;
+; H and L are 16 bits each (0 to 65535), so:
+;
+;   shortest high time:  2 cycles (H = 0)
+;   shortest low time:   4 cycles (L = 0)
+;   longest period that can still go from minimum to maximum duty:
+;                        65535 + 6 = 65541 cycles
+;
+; The program never reaches exactly 0 % or 100 %: there are always at least 2
+; cycles high and 4 low. At the 50000-cycle period used in main.c that is
+; 0.004 % to 99.992 %, which nobody can tell from 0 % and 100 %.
+;
+; .side_set 1 opt: only the two "out" instructions touch the pin, the others
+; must leave it alone, so side-set has to be optional (see lesson 2). That
+; leaves 3 bits, a max delay of 7, but no delays are used here.
+
+.program pwm
+.side_set 1 opt
+
+.define public OVERHEAD_CYCLES 6         ; cycles per period on top of H + L
+.define public MIN_HIGH_CYCLES 2         ; high time with H = 0
+.define public MIN_LOW_CYCLES 4          ; low time with L = 0
+
+.wrap_target
+    pull noblock                ; Newest word from the TX FIFO, or a copy of X if it is empty
+    mov x, osr                  ; Keep the whole word in X for the next noblock pull
+    out y, 16           side 1  ; Pin high; Y = bits 0-15 of the word (HIGH count)
+high_loop:
+    jmp y-- high_loop           ; Stay high for H + 1 cycles
+    out y, 16           side 0  ; Pin low; Y = bits 16-31 of the word (LOW count)
+low_loop:
+    jmp y-- low_loop            ; Stay low for L + 1 cycles
+.wrap                           ; Jump back to .wrap_target for free (0 cycles)
+
+% c-sdk {
+#include "hardware/clocks.h"
+
+// The longest period that can still go all the way from MIN_HIGH_CYCLES high to MIN_LOW_CYCLES
+// low: one of the two 16-bit counts is then 65535 and the other 0.
+#define pwm_MAX_PERIOD_CYCLES (0xffffu + pwm_OVERHEAD_CYCLES)
+
+// Send a new high time to the state machine 'sm'. 'period_cycles' is the value returned by
+// pwm_program_init() and 'high_cycles' how many of those cycles the pin should be high. The high
+// time is kept between MIN_HIGH_CYCLES and period_cycles - MIN_LOW_CYCLES, split into the HIGH and
+// LOW counts the program expects, and pushed into the TX FIFO. The state machine picks it up at
+// the start of its next period. Returns the high time actually sent, in PIO cycles.
+static inline uint32_t pwm_program_set_high(PIO pio, uint sm, uint32_t period_cycles, uint32_t high_cycles) {
+    if (high_cycles < pwm_MIN_HIGH_CYCLES) high_cycles = pwm_MIN_HIGH_CYCLES;
+    if (high_cycles > period_cycles - pwm_MIN_LOW_CYCLES) high_cycles = period_cycles - pwm_MIN_LOW_CYCLES;
+
+    // high time = H + 2, period = H + L + 6
+    uint32_t h = high_cycles - pwm_MIN_HIGH_CYCLES;
+    uint32_t l = period_cycles - pwm_OVERHEAD_CYCLES - h;
+
+    // LOW count in the top half, HIGH count in the bottom half: the OSR shifts right, so the
+    // bottom half comes out first
+    pio_sm_put_blocking(pio, sm, (l << 16) | h);
+
+    return high_cycles;
+}
+
+// Configure state machine 'sm' to run the pwm program from 'offset' on 'pin', with a PWM frequency
+// of 'pwm_hz'. The clock divider is the smallest whole number that makes one period fit in
+// pwm_MAX_PERIOD_CYCLES, so the duty cycle has as many steps as possible and there is no jitter
+// from a fractional divider. The pin starts at the minimum duty cycle. Returns the number of PIO
+// cycles in one PWM period, which is what pwm_program_set_high() needs.
+static inline uint32_t pwm_program_init(PIO pio, uint sm, uint offset, uint pin, float pwm_hz) {
+    // Hand the pin over to this PIO block and make it an output
+    pio_gpio_init(pio, pin);
+    pio_sm_set_consecutive_pindirs(pio, sm, pin, 1, true);
+
+    // The default config from pioasm already knows about ".side_set 1 opt"
+    pio_sm_config c = pwm_program_get_default_config(offset);
+
+    // Side-set drives 1 pin, starting at 'pin'
+    sm_config_set_sideset_pins(&c, pin);
+
+    // The OSR shifts right (bit 0 comes out first), autopull off, threshold 32 bits. This is
+    // also the default, but it is what the program depends on, so say so. Autopull must be off:
+    // the program pulls by itself, with noblock, so that it never stalls waiting for the CPU.
+    sm_config_set_out_shift(&c, true, false, 32);
+
+    // Smallest whole-number divider that fits one period in pwm_MAX_PERIOD_CYCLES:
+    //
+    //   period_cycles = clk_sys / (divider x pwm_hz)  <=  pwm_MAX_PERIOD_CYCLES
+    uint32_t sys_hz = clock_get_hz(clk_sys);
+    double cycles_at_div_1 = (double)sys_hz / (double)pwm_hz;
+    uint32_t div = (uint32_t)(cycles_at_div_1 / pwm_MAX_PERIOD_CYCLES) + 1;
+    if (div > 0xffff) div = 0xffff;
+
+    uint32_t period_cycles = (uint32_t)(cycles_at_div_1 / div + 0.5);
+    if (period_cycles > pwm_MAX_PERIOD_CYCLES) period_cycles = pwm_MAX_PERIOD_CYCLES;
+    if (period_cycles < pwm_MIN_HIGH_CYCLES + pwm_MIN_LOW_CYCLES) period_cycles = pwm_MIN_HIGH_CYCLES + pwm_MIN_LOW_CYCLES;
+
+    sm_config_set_clkdiv_int_frac8(&c, div, 0);
+
+    pio_sm_init(pio, sm, offset, &c);
+
+    // Put a first value in the TX FIFO before the state machine starts. Otherwise the first
+    // "pull noblock" would find the FIFO empty and copy X (0) into the OSR: H = L = 0, a 6-cycle
+    // period, a few MHz on the pin until the CPU sends something.
+    pwm_program_set_high(pio, sm, period_cycles, 0);
+
+    pio_sm_set_enabled(pio, sm, true);
+
+    return period_cycles;
+}
+%}
