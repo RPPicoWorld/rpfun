@@ -23,9 +23,9 @@
 #include "hardware/clocks.h"      // For clock frequency information
 #include "hardware/dma.h"         // For DMA operations
 #include "hardware/flash.h"       // For flash timing / cache helpers
+#include "hardware/gpio.h"        // For GPIO control (LED)
 #include "hardware/structs/qmi.h" // QMI (flash interface) registers, for the overclocked quad XIP setup
 #include "hardware/sync.h"        // save_and_disable_interrupts()
-#include "hardware/gpio.h"        // For GPIO control (LED)
 #include "hardware/timer.h"       // For timer operations
 #include "hardware/vreg.h"        // For voltage regulator control
 #include "pico/bootrom.h"         // For rom_flash_enter_cmd_xip
@@ -55,14 +55,14 @@
 #define TICK_DELAY 1000
 
 // Size of the file written and read back by flash_performance()
-#define BIG_FILE_KB 400
+#define BIG_FILE_KB 1 * 1024 // 1 MB file, written and read back in 256-byte blocks
 
 #define UPTIME_SAVE_INTERVAL 10 // Save each core's uptime every 10 seconds
 
 // Define file names for boot count, uptime, and performance testing
-const char *bootcnt_file = "bootcnt.dat";                         // File to store boot count
-const char *uptime_files[NUM_CORES] = {"uptime0.dat", "uptime1.dat"}; // Total uptime of core 0 and core 1
-const char *big_file = "big.dat";                                 // File to test read/write performance
+const char *bootcnt_file = "bootcnt.dat";                               // File to store boot count
+const char *uptime_files[NUM_CORES] = { "uptime0.dat", "uptime1.dat" }; // Total uptime of core 0 and core 1
+const char *big_file = "big.dat";                                       // File to test read/write performance
 
 // The mounted LittleFS instance
 static lfs_t lfs;
@@ -206,8 +206,7 @@ static void save_core_uptime(void) {
     if (err < 0) {
         printf("Core %u: failed to save %s (err %d)\n", core, path, err);
     } else {
-        printf("Core %u: saved %s, total uptime %lu seconds (%lu.%03lu ms)\n", core, path, (unsigned long)uptime,
-               (unsigned long)(elapsed_us / 1000), (unsigned long)(elapsed_us % 1000));
+        printf("Core %u: saved %s, total uptime %lu seconds (%lu.%03lu ms)\n", core, path, (unsigned long)uptime, (unsigned long)(elapsed_us / 1000), (unsigned long)(elapsed_us % 1000));
     }
     mutex_exit(&printf_mutex);
 }
@@ -408,8 +407,7 @@ static void __attribute__((noreturn)) tick_loop(void) {
             ++seconds;
 
             mutex_enter_blocking(&printf_mutex);
-            printf("Core %u tick %lu ms (loop = %lu total = %lu)\n", core, (unsigned long)now, (unsigned long)loop_cnt,
-                   (unsigned long)core_uptime[core]);
+            printf("Core %u tick %lu ms (loop = %lu total = %lu)\n", core, (unsigned long)now, (unsigned long)loop_cnt, (unsigned long)core_uptime[core]);
             mutex_exit(&printf_mutex);
 
             // Save the uptime every UPTIME_SAVE_INTERVAL seconds to limit flash wear (up to that much is lost on reset)
