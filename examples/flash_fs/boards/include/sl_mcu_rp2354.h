@@ -8,6 +8,8 @@ pico_board_cmake_set(PICO_PLATFORM, rp2350)
 // --- RP2350 VARIANT ---
 #define PICO_RP2350B 1
 
+// Also tells CMake the flash size (for the linker flash region and the filesystem size)
+pico_board_cmake_set_default(PICO_FLASH_SIZE_BYTES, (2 * 1024 * 1024))
 #ifndef PICO_FLASH_SIZE_BYTES
 #define PICO_FLASH_SIZE_BYTES (2 * 1024 * 1024)
 #endif

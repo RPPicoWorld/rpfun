@@ -49,7 +49,20 @@ target_compile_definitions(main PRIVATE
 # Both cores use the filesystem, so build LittleFS with the lock/unlock callbacks (see lfs_port.c)
 target_compile_definitions(main PRIVATE LFS_THREADSAFE)
 
-pico_add_linker_script_override_path(main "${CMAKE_CURRENT_SOURCE_DIR}/linker_overrides")
+# Flash layout: the program gets the first 1 MB, the filesystem the rest of the flash. The flash size
+# comes from the board header (pico_board_cmake_set_default(PICO_FLASH_SIZE_BYTES, ...)), so the
+# filesystem is 1 MB on the 2 MB RP2354 and 15 MB on the 16 MB RP2350 board.
+set(FLASH_PROGRAM_SIZE 1048576)
+math(EXPR FLASH_SIZE "${PICO_FLASH_SIZE_BYTES}")
+math(EXPR FLASH_FS_SIZE "${FLASH_SIZE} - ${FLASH_PROGRAM_SIZE}")
+math(EXPR FLASH_FS_ADDR "0x10000000 + ${FLASH_PROGRAM_SIZE}" OUTPUT_FORMAT HEXADECIMAL)
+if(FLASH_FS_SIZE LESS_EQUAL 0)
+    message(FATAL_ERROR "No room for the filesystem: flash is ${FLASH_SIZE} bytes, the program takes ${FLASH_PROGRAM_SIZE}")
+endif()
+message(STATUS "Flash ${FLASH_SIZE} bytes: program ${FLASH_PROGRAM_SIZE}, filesystem ${FLASH_FS_SIZE} at ${FLASH_FS_ADDR}")
+
+configure_file(${CMAKE_CURRENT_SOURCE_DIR}/linker_overrides/memory_flash.incl.in ${CMAKE_CURRENT_BINARY_DIR}/linker_overrides/memory_flash.incl @ONLY)
+pico_add_linker_script_override_path(main "${CMAKE_CURRENT_BINARY_DIR}/linker_overrides")
 
 get_filename_component(TOOLCHAIN_BIN_DIR ${CMAKE_C_COMPILER} DIRECTORY)
 find_program(CMAKE_SIZE_UTIL arm-none-eabi-size HINTS ${TOOLCHAIN_BIN_DIR})
@@ -94,7 +107,7 @@ if(MKLITTLEFS_EXEC)
 
     add_custom_command(
         OUTPUT ${FS_BIN}
-        COMMAND ${MKLITTLEFS_EXEC} -c ${FS_DIR} -b 4096 -p 256 -s 1048576 ${FS_BIN}
+        COMMAND ${MKLITTLEFS_EXEC} -c ${FS_DIR} -b 4096 -p 256 -s ${FLASH_FS_SIZE} ${FS_BIN}
         DEPENDS ${FS_FILES}
         COMMENT "Generating standard LittleFS binary..."
     )
@@ -140,9 +153,9 @@ add_custom_target(flash_fs
         -f interface/cmsis-dap.cfg
         -c "adapter speed 5000"
         -f target/rp2350.cfg
-        -c "program ${FS_BIN} 0x10100000 verify reset exit"
+        -c "program ${FS_BIN} ${FLASH_FS_ADDR} verify reset exit"
     DEPENDS generate_littlefs
-    COMMENT "Flashing littlefs.bin to 0x10100000 via OpenOCD..."
+    COMMENT "Flashing littlefs.bin to ${FLASH_FS_ADDR} via OpenOCD..."
 )
 
 # Flash Main Firmware Only via OpenOCD
@@ -163,7 +176,7 @@ add_custom_target(flash
         -c "adapter speed 5000"
         -f target/rp2350.cfg
         -c "program $<TARGET_FILE:main> verify"
-        -c "program ${FS_BIN} 0x10100000 verify reset exit"
+        -c "program ${FS_BIN} ${FLASH_FS_ADDR} verify reset exit"
     DEPENDS main generate_littlefs
     COMMENT "Flashing main.elf + littlefs.bin via OpenOCD..."
 )

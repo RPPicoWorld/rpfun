@@ -8,7 +8,7 @@
  *
  * Implements the LittleFS block device callbacks (read, prog, erase, sync) on top of the
  * Pico SDK flash functions. The filesystem lives in the FLASH_FS region defined in the linker
- * script, after the 1 MB reserved for the program.
+ * script: the rest of the flash, after the 1 MB reserved for the program.
  *
  * Reads go straight through the memory-mapped XIP window. Erase and program use the SDK, with
  * the flash read (XIP) setup saved and restored around each call so they also work when the

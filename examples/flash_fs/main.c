@@ -480,7 +480,7 @@ int main() {
     // Start the heartbeat timer early so systick is active during filesystem tests
     universal_tick_init();
 
-    // Mount the LittleFS partition at 0x10100000 (offset 1 MB in flash, see linker_overrides/memory_flash.incl)
+    // Mount the LittleFS partition at 0x10100000 (offset 1 MB in flash, the rest of the flash, see linker_overrides/memory_flash.incl.in)
     if (lfs_port_init(&lfs) == 0) {
         printf("LittleFS mounted successfully!\n");
         list_lfs_directory(&lfs, "/");
