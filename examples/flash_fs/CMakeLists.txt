@@ -13,7 +13,7 @@ else()
     set(USERHOME $ENV{HOME})
 endif()
 set(sdkVersion 2.3.1)
-set(toolchainVersion 15_2_Rel1)
+set(toolchainVersion RISCV_PICO_2_3_1_0)
 set(picotoolVersion 2.3.1)
 set(picoVscode ${USERHOME}/.pico-sdk/cmake/pico-vscode.cmake)
 if (EXISTS ${picoVscode})
@@ -21,9 +21,9 @@ if (EXISTS ${picoVscode})
 endif()
 # ====================================================================================
 
-set(PICO_PLATFORM rp2350)
+set(PICO_PLATFORM rp2350-riscv)
 set(PICO_BOARD_HEADER_DIRS "${CMAKE_SOURCE_DIR}/boards/include" CACHE STRING "Extra board header dirs")
-set(PICO_BOARD sl_mcu_rp2354 CACHE STRING "Board type")
+set(PICO_BOARD sl_mcu_rp2350 CACHE STRING "Board type")
 
 include(pico_sdk_import.cmake)
 
