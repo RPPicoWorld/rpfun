@@ -103,13 +103,19 @@ int main() {
 
     // The TX FIFO holds 4 words. The state machine takes one word per PWM period (1 ms), so if
     // the CPU sends faster than that, pio_sm_put_blocking() has to wait. Send 8 words in a row
-    // (all 50 %, so the output doesn't change) and time each one.
-    printf("Sending 8 words to state machine %u as fast as possible:\n", scope_sm);
+    // (all 50 %, so the output doesn't change) and time each one. The times are printed
+    // afterwards: a printf at 921600 baud takes longer than a word, and would hide the effect.
+    uint32_t put_us[8];
+    uint put_level[8];
     uint32_t start = time_us_32();
-    for (int i = 1; i <= 8; ++i) {
+    for (int i = 0; i < 8; ++i) {
         pwm_program_set_high(pio, scope_sm, scope_period, scope_period / 2);
-        uint32_t t = time_us_32() - start;
-        printf("  word %d in after %4lu us, TX FIFO level %u\n", i, t, pio_sm_get_tx_fifo_level(pio, scope_sm));
+        put_us[i] = time_us_32() - start;
+        put_level[i] = pio_sm_get_tx_fifo_level(pio, scope_sm);
+    }
+    printf("Sent 8 words to state machine %u as fast as possible:\n", scope_sm);
+    for (int i = 0; i < 8; ++i) {
+        printf("  word %d in after %4lu us, TX FIFO level %u\n", i + 1, put_us[i], put_level[i]);
     }
 
     uint32_t now, loop_cnt = 0, next_tick = TICK_DELAY, next_fade = FADE_DELAY;
