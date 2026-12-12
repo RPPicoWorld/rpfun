@@ -34,6 +34,7 @@ https://www.youtube.com/@RPPicoWorld
 | 22 | RP2350 vs STM32, ESP32 & Arduino – Real Benchmarks ([wiki](https://stm32world.com/wiki/Comparing_STM32_and_RP2350_Performance)) | [dhrystone_arm](examples/dhrystone_arm), [dhrystone_riscv](examples/dhrystone_riscv), [whetstone_arm](examples/whetstone_arm), [whetstone_riscv](examples/whetstone_riscv), [coremark_arm](examples/coremark_arm), [coremark_riscv](examples/coremark_riscv) |
 | 23 | 624 MHz Overclock ([wiki](https://stm32world.com/wiki/RP2350_Extreme_Overclock)) | [extreme_overclock](examples/extreme_overclock) |
 | 24 | PIO #1: Blink an LED Without the CPU ([wiki](https://stm32world.com/wiki/Understanding_RP2350_PIO_Lesson_1)) | [pio_1_blink](examples/pio_1_blink) |
+| 25 | PIO #1b: 32-bit Delays from the CPU and Side-Set ([wiki](https://stm32world.com/wiki/Understanding_RP2350_PIO_Lesson_1#Lesson_1b:_32-bit_delays,_no_divider)) | [pio_1_blink](examples/pio_1_blink) |
 
 ## Switching between Arm and RISC-V
 
