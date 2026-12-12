@@ -1,0 +1,114 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="720" viewBox="0 0 1000 720" font-family="Noto Sans, DejaVu Sans, sans-serif">
+<defs>
+<marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#475569"/></marker>
+<style>
+.t{font-size:15px;font-weight:600;fill:#0f172a}
+.s{font-size:12.5px;fill:#334155}
+.m{font-family:DejaVu Sans Mono, monospace;font-size:12px;fill:#1d4ed8}
+.b{font-family:DejaVu Sans Mono, monospace;font-size:15px;font-weight:700;fill:#0f172a}
+.h{font-size:13px;font-weight:700;fill:#64748b;letter-spacing:1px}
+.l{stroke:#475569;stroke-width:1.5;fill:none}
+</style>
+</defs>
+<rect width="1000" height="720" fill="#ffffff"/>
+<text x="500" y="30" text-anchor="middle" class="t" style="font-size:19px;font-weight:700">pwm.pio: the CPU sends the high and low times, the state machine does the rest</text>
+<text x="25" y="62" class="h">1. FROM THE CPU TO THE STATE MACHINE</text>
+<rect x="25" y="80" width="175" height="70" rx="6" fill="#f1f5f9" stroke="#64748b" stroke-width="1.2"/>
+<text x="112.5" y="111.0" text-anchor="middle" class="t">CPU</text>
+<text x="112.5" y="129.0" text-anchor="middle" class="m">pio_sm_put_blocking()</text>
+<text x="320" y="78" text-anchor="middle" class="t">TX FIFO</text>
+<rect x="248" y="92" width="36" height="46" fill="#dcfce7" stroke="#16a34a" stroke-width="1.2"/>
+<rect x="284" y="92" width="36" height="46" fill="#dcfce7" stroke="#16a34a" stroke-width="1.2"/>
+<rect x="320" y="92" width="36" height="46" fill="#dcfce7" stroke="#16a34a" stroke-width="1.2"/>
+<rect x="356" y="92" width="36" height="46" fill="#dcfce7" stroke="#16a34a" stroke-width="1.2"/>
+<text x="320" y="160" text-anchor="middle" class="s">4 words, oldest on the right</text>
+<line x1="202" y1="115" x2="244" y2="115" class="l" marker-end="url(#a)"/>
+<line x1="394" y1="115" x2="452" y2="115" class="l" marker-end="url(#a)"/>
+<text x="423" y="105" text-anchor="middle" class="m">pull</text>
+<text x="423" y="135" text-anchor="middle" class="m">noblock</text>
+<text x="712" y="78" text-anchor="middle" class="t">OSR (32 bits, shifts right)</text>
+<rect x="456" y="92" width="256.0" height="46" fill="#fee2e2" stroke="#dc2626" stroke-width="1.2"/>
+<rect x="712.0" y="92" width="256.0" height="46" fill="#dbeafe" stroke="#2563eb" stroke-width="1.2"/>
+<text x="584.0" y="121" text-anchor="middle" class="b">LOW count L</text>
+<text x="840.0" y="121" text-anchor="middle" class="b">HIGH count H</text>
+<text x="460" y="152" class="s" style="fill:#64748b;font-size:11.5px">bit 31</text>
+<text x="708.0" y="152" text-anchor="end" class="s" style="fill:#64748b;font-size:11.5px">16</text>
+<text x="716.0" y="152" class="s" style="fill:#64748b;font-size:11.5px">15</text>
+<text x="964" y="152" text-anchor="end" class="s" style="fill:#64748b;font-size:11.5px">0</text>
+<text x="840.0" y="178" text-anchor="middle" class="s">1st <tspan class="m">out y, 16</tspan> takes these</text>
+<text x="584.0" y="178" text-anchor="middle" class="s">2nd <tspan class="m">out y, 16</tspan> takes these</text>
+<rect x="25" y="196" width="943" height="48" rx="6" fill="#fef9c3" stroke="#ca8a04" stroke-width="1.2"/>
+<text x="496.5" y="216.0" text-anchor="middle" class="s">FIFO empty? <tspan class="m">pull noblock</tspan> copies X into the OSR instead. X holds the last word (<tspan class="m">mov x, osr</tspan>), so the PWM keeps going with the same times.</text>
+<text x="496.5" y="234.0" text-anchor="middle" class="s">With <tspan class="m">pull block</tspan> (or autopull) the state machine would stall here, and the PWM would stop until the CPU sent another word.</text>
+<text x="25" y="282" class="h">2. ONE PERIOD, CYCLE BY CYCLE (EXAMPLE: H = 2, L = 1)</text>
+<path d="M135,325 L150,325 L150,300 L182.0,300 L182.0,325 L214,325 L214,300 L246.0,300 L246.0,325 L278,325 L278,300 L310.0,300 L310.0,325 L342,325 L342,300 L374.0,300 L374.0,325 L406,325 L406,300 L438.0,300 L438.0,325 L470,325 L470,300 L502.0,300 L502.0,325 L534,325 L534,300 L566.0,300 L566.0,325 L598,325 L598,300 L630.0,300 L630.0,325 L662,325 L662,300 L694.0,300 L694.0,325 L726,325 L726,300 L758.0,300 L758.0,325 L790,325" stroke="#94a3b8" stroke-width="1.5" fill="none"/>
+<text x="25" y="318" class="t">PIO clock</text>
+<text x="25" y="344" class="s" style="fill:#64748b">cycle</text>
+<text x="182.0" y="344" text-anchor="middle" class="s" style="fill:#64748b;font-size:11.5px">0</text>
+<text x="246.0" y="344" text-anchor="middle" class="s" style="fill:#64748b;font-size:11.5px">1</text>
+<text x="310.0" y="344" text-anchor="middle" class="s" style="fill:#64748b;font-size:11.5px">2</text>
+<text x="374.0" y="344" text-anchor="middle" class="s" style="fill:#64748b;font-size:11.5px">3</text>
+<text x="438.0" y="344" text-anchor="middle" class="s" style="fill:#64748b;font-size:11.5px">4</text>
+<text x="502.0" y="344" text-anchor="middle" class="s" style="fill:#64748b;font-size:11.5px">5</text>
+<text x="566.0" y="344" text-anchor="middle" class="s" style="fill:#64748b;font-size:11.5px">6</text>
+<text x="630.0" y="344" text-anchor="middle" class="s" style="fill:#64748b;font-size:11.5px">7</text>
+<text x="694.0" y="344" text-anchor="middle" class="s" style="fill:#64748b;font-size:11.5px">8</text>
+<text x="758.0" y="344" text-anchor="middle" class="s" style="fill:#64748b;font-size:11.5px">9</text>
+<text x="25" y="390" class="t">PIO</text><text x="25" y="408" class="s">program</text>
+<rect x="150" y="370" width="64" height="50" fill="#fef3c7" stroke="#d97706" stroke-width="1.2"/>
+<text x="182.0" y="391" text-anchor="middle" class="m" style="font-size:10.5px">out y, 16</text>
+<text x="182.0" y="409" text-anchor="middle" class="m" style="fill:#16a34a;font-weight:700;font-size:11px">side 1</text>
+<rect x="214" y="370" width="64" height="50" fill="#dbeafe" stroke="#3b82f6" stroke-width="1.2"/>
+<text x="246.0" y="391" text-anchor="middle" class="m" style="font-size:10.5px">jmp y--</text>
+<text x="246.0" y="409" text-anchor="middle" class="m" style="font-size:11px">y=2</text>
+<rect x="278" y="370" width="64" height="50" fill="#dbeafe" stroke="#3b82f6" stroke-width="1.2"/>
+<text x="310.0" y="391" text-anchor="middle" class="m" style="font-size:10.5px">jmp y--</text>
+<text x="310.0" y="409" text-anchor="middle" class="m" style="font-size:11px">y=1</text>
+<rect x="342" y="370" width="64" height="50" fill="#dbeafe" stroke="#3b82f6" stroke-width="1.2"/>
+<text x="374.0" y="391" text-anchor="middle" class="m" style="font-size:10.5px">jmp y--</text>
+<text x="374.0" y="409" text-anchor="middle" class="m" style="font-size:11px">y=0</text>
+<rect x="406" y="370" width="64" height="50" fill="#fef3c7" stroke="#d97706" stroke-width="1.2"/>
+<text x="438.0" y="391" text-anchor="middle" class="m" style="font-size:10.5px">out y, 16</text>
+<text x="438.0" y="409" text-anchor="middle" class="m" style="fill:#16a34a;font-weight:700;font-size:11px">side 0</text>
+<rect x="470" y="370" width="64" height="50" fill="#dbeafe" stroke="#3b82f6" stroke-width="1.2"/>
+<text x="502.0" y="391" text-anchor="middle" class="m" style="font-size:10.5px">jmp y--</text>
+<text x="502.0" y="409" text-anchor="middle" class="m" style="font-size:11px">y=1</text>
+<rect x="534" y="370" width="64" height="50" fill="#dbeafe" stroke="#3b82f6" stroke-width="1.2"/>
+<text x="566.0" y="391" text-anchor="middle" class="m" style="font-size:10.5px">jmp y--</text>
+<text x="566.0" y="409" text-anchor="middle" class="m" style="font-size:11px">y=0</text>
+<rect x="598" y="370" width="64" height="50" fill="#dcfce7" stroke="#16a34a" stroke-width="1.2"/>
+<text x="630.0" y="391" text-anchor="middle" class="m" style="font-size:10.5px">pull</text>
+<text x="630.0" y="409" text-anchor="middle" class="m" style="font-size:11px">noblock</text>
+<rect x="662" y="370" width="64" height="50" fill="#dcfce7" stroke="#16a34a" stroke-width="1.2"/>
+<text x="694.0" y="391" text-anchor="middle" class="m" style="font-size:10.5px">mov x,</text>
+<text x="694.0" y="409" text-anchor="middle" class="m" style="font-size:11px">osr</text>
+<rect x="726" y="370" width="64" height="50" fill="#fef3c7" stroke="#d97706" stroke-width="1.2" stroke-dasharray="4,3" fill-opacity="0.5"/>
+<text x="758.0" y="391" text-anchor="middle" class="m" style="font-size:10.5px">out y, 16</text>
+<text x="758.0" y="409" text-anchor="middle" class="m" style="fill:#16a34a;font-weight:700;font-size:11px">side 1</text>
+<text x="758.0" y="436" text-anchor="middle" class="s" style="fill:#64748b;font-size:11.5px">after .wrap</text>
+<text x="25" y="498" class="t">GPIO 38</text><text x="25" y="516" class="s">side-set pin</text>
+<text x="138" y="474" text-anchor="end" class="s">1</text><text x="138" y="534" text-anchor="end" class="s">0</text>
+<path d="M145,530 L150,530 L150,470 L406,470 L406,530 L726,530 L726,470 L790,470" stroke="#2563eb" stroke-width="3" fill="none"/>
+<rect x="150" y="470" width="256" height="60" fill="#2563eb" fill-opacity="0.07"/>
+<rect x="726" y="470" width="64" height="60" fill="#2563eb" fill-opacity="0.07"/>
+<line x1="154" y1="423" x2="151" y2="466" stroke="#16a34a" stroke-width="1.5" stroke-dasharray="4,3"/>
+<line x1="410" y1="423" x2="407" y2="466" stroke="#16a34a" stroke-width="1.5" stroke-dasharray="4,3"/>
+<line x1="730" y1="423" x2="727" y2="466" stroke="#16a34a" stroke-width="1.5" stroke-dasharray="4,3"/>
+<line x1="150" y1="550" x2="150" y2="574" stroke="#94a3b8"/>
+<line x1="406" y1="550" x2="406" y2="574" stroke="#94a3b8"/>
+<line x1="726" y1="550" x2="726" y2="574" stroke="#94a3b8"/>
+<line x1="152" y1="562" x2="404" y2="562" class="l" marker-start="url(#a)" marker-end="url(#a)"/>
+<rect x="218.0" y="553" width="120" height="18" fill="#fff"/>
+<text x="278.0" y="567" text-anchor="middle" class="t" style="font-size:13.5px">H + 2 = 4 high</text>
+<line x1="408" y1="562" x2="724" y2="562" class="l" marker-start="url(#a)" marker-end="url(#a)"/>
+<rect x="510.0" y="553" width="112" height="18" fill="#fff"/>
+<text x="566.0" y="567" text-anchor="middle" class="t" style="font-size:13.5px">L + 4 = 5 low</text>
+<line x1="152" y1="592" x2="724" y2="592" class="l" marker-start="url(#a)" marker-end="url(#a)"/>
+<rect x="313.0" y="583" width="250" height="18" fill="#fff"/>
+<text x="438.0" y="597" text-anchor="middle" class="t" style="font-size:13.5px">H + L + 6 = 9 cycles = 1 period</text>
+<rect x="150" y="614" width="724" height="74" rx="8" fill="#f1f5f9" stroke="#94a3b8" stroke-width="1.2"/>
+<text x="512" y="637" text-anchor="middle" class="s">main.c: clk_sys 150 MHz ÷ divider 3 = PIO clock 50 MHz, 50 000 cycles = 1 kHz</text>
+<text x="512" y="657" text-anchor="middle" class="s">50 % duty: 25 000 high → H = 24 998, L = 50 000 − 6 − 24 998 = 24 996</text>
+<text x="512" y="677" text-anchor="middle" class="s">H and L are 16 bits: at most 65 535 + 6 = 65 541 cycles per period</text>
+<text x="988" y="712" text-anchor="end" font-size="11" fill="#94a3b8">© STM32World</text>
+</svg>
