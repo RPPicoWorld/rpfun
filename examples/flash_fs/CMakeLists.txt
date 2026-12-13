@@ -169,7 +169,7 @@ add_custom_target(flash_main
     COMMENT "Flashing main.elf via OpenOCD..."
 )
 
-# Flash Everything (Main Firmware + LittleFS) via OpenOCD
+# Flash Everything (Main Firmware + LittleFS) via OpenOCD - with 16 MB this takes a while
 add_custom_target(flash
     COMMAND ${OPENOCD_BIN} ${OPENOCD_SEARCH_ARGS}
         -f interface/cmsis-dap.cfg
