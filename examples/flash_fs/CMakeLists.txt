@@ -147,8 +147,20 @@ else()
     set(OPENOCD_SEARCH_ARGS "")
 endif()
 
+# Rescue reset first: resets the whole chip and leaves Arm core 0 halted in the bootrom whatever
+# image is in flash. Without it, programming through rp2350.cfg fails while a RISC-V image is running
+# (the Arm cores are switched off). Same as the "Rescue Reset" dependency of the VS Code Flash task.
+set(OPENOCD_RESCUE_ARGS ${OPENOCD_SEARCH_ARGS}
+    -f interface/cmsis-dap.cfg
+    -c "adapter speed 5000"
+    -f target/rp2350-rescue.cfg
+    -c "reset halt"
+    -c "exit"
+)
+
 # Flash Filesystem Only via OpenOCD
 add_custom_target(flash_fs
+    COMMAND ${OPENOCD_BIN} ${OPENOCD_RESCUE_ARGS}
     COMMAND ${OPENOCD_BIN} ${OPENOCD_SEARCH_ARGS}
         -f interface/cmsis-dap.cfg
         -c "adapter speed 5000"
@@ -160,6 +172,7 @@ add_custom_target(flash_fs
 
 # Flash Main Firmware Only via OpenOCD
 add_custom_target(flash_main
+    COMMAND ${OPENOCD_BIN} ${OPENOCD_RESCUE_ARGS}
     COMMAND ${OPENOCD_BIN} ${OPENOCD_SEARCH_ARGS}
         -f interface/cmsis-dap.cfg
         -c "adapter speed 5000"
@@ -171,6 +184,7 @@ add_custom_target(flash_main
 
 # Flash Everything (Main Firmware + LittleFS) via OpenOCD - with 16 MB this takes a while
 add_custom_target(flash
+    COMMAND ${OPENOCD_BIN} ${OPENOCD_RESCUE_ARGS}
     COMMAND ${OPENOCD_BIN} ${OPENOCD_SEARCH_ARGS}
         -f interface/cmsis-dap.cfg
         -c "adapter speed 5000"
