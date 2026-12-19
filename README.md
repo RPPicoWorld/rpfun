@@ -35,6 +35,7 @@ https://www.youtube.com/@RPPicoWorld
 | 23 | 624 MHz Overclock ([wiki](https://stm32world.com/wiki/RP2350_Extreme_Overclock)) | [extreme_overclock](examples/extreme_overclock) |
 | 24 | PIO #1: Blink an LED Without the CPU ([wiki](https://stm32world.com/wiki/Understanding_RP2350_PIO_Lesson_1)) | [pio_1_blink](examples/pio_1_blink) |
 | 25 | PIO #1b: 32-bit Delays from the CPU and Side-Set ([wiki](https://stm32world.com/wiki/Understanding_RP2350_PIO_Lesson_1#Lesson_1b:_32-bit_delays,_no_divider)) | [pio_1_blink](examples/pio_1_blink) |
+| 26 | PIO #2: Square Waves from Two PIO Instructions: Side-Set and .wrap ([wiki](https://stm32world.com/wiki/Understanding_RP2350_PIO_Lesson_2)) | [pio_2_square](examples/pio_2_square) |
 
 ## Switching between Arm and RISC-V
 
