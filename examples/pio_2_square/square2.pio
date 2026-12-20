@@ -34,20 +34,53 @@
 ; At 150 MHz:
 ;
 ;   DELAY   cycles/period   max (divider 1)   min (divider 65535 + 255/256)
-;   0       2               75 MHz            1144.41 Hz   (but see below)
+;   (in theory; at the top end the real limit is THE CATCH below)
+;   0       2               75 MHz (no!)      1144.41 Hz   (see THE CATCH below)
 ;   4       10              15 MHz             228.88 Hz   <- this program
 ;   15      32              4.6875 MHz          71.53 Hz
 ;   31      64              2.34375 MHz         35.76 Hz   <- not possible in square.pio
 ;
-; The catch: the pin is read back through the GPIO input synchronizer, which
-; delays the input by a couple of system clocks. If one instruction (1 + DELAY
-; PIO cycles, times the divider in system clocks) is shorter than that, mov
-; reads the level from before its own last write and the pin no longer
-; toggles cleanly. That only matters at the very top end (DELAY 0 or 1 with a
-; divider near 1); at any frequency a scope like mine can show, it is a
-; non-issue. square.pio doesn't read the pin at all, so it has no such limit.
-; Another difference: this program toggles whatever level is on the pad, so if
-; something outside pulls the pin it follows that; side-set just sets a level.
+; THE CATCH: this version is NOT faster than square.pio, in practice it is
+; slower at the top end. mov pins, !pins reads the pin back, and a GPIO input
+; reaches the state machine late: the new level has to get out to the pad,
+; then through a 2-flip-flop input synchronizer (clocked by clk_sys), before
+; an instruction can see it. Measured on a Streamline RP2350 at 150 MHz, an
+; instruction sees the pin as it was 4 system clocks earlier. So every
+; instruction has to last at least 4 system clocks:
+;
+;   (1 + DELAY) x clock divider >= 4
+;
+; If it doesn't, mov reads the level from before its own last write, inverts
+; the wrong value, and the output runs at some other frequency. Measured at
+; divider 1 (counted by a second state machine):
+;
+;   DELAY   asked for    got          cycles/period
+;   0       75 MHz       18.75 MHz    8
+;   1       37.5 MHz     18.75 MHz    8
+;   2       25 MHz       12.5 MHz     12   (slower than asked!)
+;   3       18.75 MHz    18.75 MHz    8    correct from here on
+;   4       15 MHz       15 MHz       10   <- this program, always correct
+;
+; So the fastest clean square wave is 18.75 MHz (DELAY 3, divider 1), where
+; square.pio, which never reads the pin, can go all the way to 75 MHz (DELAY
+; 0, as far as the pad will follow). With DELAY 4, as here, every instruction
+; is at least 5 system clocks, so this program is correct at every divider.
+;
+; The synchronizer can be switched off for the pin (the PIO block's
+; INPUT_SYNC_BYPASS register, one bit per GPIO relative to the GPIO base):
+;
+;   pio->input_sync_bypass |= 1u << (pin - pio_get_gpio_base(pio));
+;
+; That makes the pin visible sooner: DELAY 2 (3 system clocks per
+; instruction) then gives the right 25 MHz, but DELAY 0 and 1 still don't
+; reach 75 and 37.5 MHz (about 30 MHz measured, the limit of the counter). The
+; synchronizer is there to protect against metastability on inputs that
+; change at any time, so bypassing it is only safe for signals driven from
+; the same clock, like this one.
+;
+; One more difference: this program toggles whatever level is on the pad, so
+; if something outside pulls the pin it follows that; side-set just sets a
+; level.
 ;
 ; With a single instruction, .wrap_target and .wrap are both around the same
 ; instruction: the state machine runs it over and over, the wrap still costs

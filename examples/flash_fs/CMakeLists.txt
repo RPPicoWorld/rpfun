@@ -75,6 +75,8 @@ target_compile_options(main PRIVATE
     -Og
     -ffunction-sections 
     -fdata-sections
+    -falign-functions=4
+    -falign-loops=4
 )
 
 target_include_directories(main PRIVATE
