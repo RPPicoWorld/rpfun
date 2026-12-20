@@ -1,0 +1,110 @@
+; PIO lesson 2, the one-instruction version: a square wave with mov pins, !pins.
+;
+; Suggested by a viewer. square.pio needs two instructions, one with "side 1"
+; and one with "side 0". Here a single instruction reads the pin, inverts it
+; and writes it back, so every time it runs the pin toggles:
+;
+;   mov pins, !pins    destination "pins" = the OUT pin mapping (written)
+;                      source      "pins" = the IN pin mapping (read)
+;                      "!"         = bitwise invert on the way
+;
+; Both mappings point at the same GPIO, set up in square_program_init().
+; There is no side-set, so all 5 bits of the delay/side-set field are delay,
+; and DELAY can be anything from 0 to 31 (square.pio: 0 to 15).
+;
+; Counting the cycles:
+;
+;   mov pins, !pins [DELAY]   1 + DELAY cycles   pin toggles (high or low)
+;   .wrap                     0 cycles           back to the same instruction
+;   ------------------------------------------------
+;   half a period             1 + DELAY cycles
+;   one period                2 x (1 + DELAY) cycles
+;
+; So the cycle count, and the frequency, is exactly the same as square.pio
+; with the same DELAY. With DELAY = 4 that is 10 PIO clock cycles per period:
+;
+;   frequency = clk_sys / (clock divider x 10)
+;
+; Min and max frequency: the clock divider goes from 1 to 65535 + 255/256,
+; so the range is set by the cycles per period alone:
+;
+;   max = clk_sys / (1 x CYCLES_PER_PERIOD)
+;   min = clk_sys / ((65535 + 255/256) x CYCLES_PER_PERIOD)
+;
+; At 150 MHz:
+;
+;   DELAY   cycles/period   max (divider 1)   min (divider 65535 + 255/256)
+;   0       2               75 MHz            1144.41 Hz   (but see below)
+;   4       10              15 MHz             228.88 Hz   <- this program
+;   15      32              4.6875 MHz          71.53 Hz
+;   31      64              2.34375 MHz         35.76 Hz   <- not possible in square.pio
+;
+; The catch: the pin is read back through the GPIO input synchronizer, which
+; delays the input by a couple of system clocks. If one instruction (1 + DELAY
+; PIO cycles, times the divider in system clocks) is shorter than that, mov
+; reads the level from before its own last write and the pin no longer
+; toggles cleanly. That only matters at the very top end (DELAY 0 or 1 with a
+; divider near 1); at any frequency a scope like mine can show, it is a
+; non-issue. square.pio doesn't read the pin at all, so it has no such limit.
+; Another difference: this program toggles whatever level is on the pad, so if
+; something outside pulls the pin it follows that; side-set just sets a level.
+;
+; With a single instruction, .wrap_target and .wrap are both around the same
+; instruction: the state machine runs it over and over, the wrap still costs
+; 0 cycles, and the duty cycle is exactly 50 %.
+
+.program square
+
+.define DELAY 4
+.define public CYCLES_PER_PERIOD (2 * (1 + DELAY))
+
+.wrap_target
+    mov pins, !pins [DELAY] ; read the pin, invert it, write it back, wait DELAY more cycles
+.wrap                       ; jump back to .wrap_target (the same instruction) for free
+
+% c-sdk {
+#include "hardware/clocks.h"
+
+// Configure state machine 'sm' to run the square program from 'offset', outputting a square
+// wave of 'freq_hz' on 'pin'. Returns the clock divider actually programmed into the state
+// machine, which is the requested one rounded to the nearest 1/256 and kept in range.
+static inline float square_program_init(PIO pio, uint sm, uint offset, uint pin, float freq_hz) {
+    // Hand the pin over to this PIO block and make it an output
+    pio_gpio_init(pio, pin);
+    pio_sm_set_consecutive_pindirs(pio, sm, pin, 1, true);
+
+    // No side-set in this program, so the default config has none either
+    pio_sm_config c = square_program_get_default_config(offset);
+
+    // "mov pins, ..." writes the OUT pins: 1 pin, starting at 'pin'
+    sm_config_set_out_pins(&c, pin, 1);
+
+    // "... !pins" reads the IN pins, starting at 'pin'. Bit 0 is our pin; the other bits read
+    // other GPIOs, are inverted too and then dropped, because only 1 OUT pin is written.
+    sm_config_set_in_pins(&c, pin);
+
+    // PIO clock = system clock / divider, and one period takes CYCLES_PER_PERIOD PIO clocks:
+    //
+    //   divider = clk_sys / (freq_hz x CYCLES_PER_PERIOD)
+    //
+    // The divider is 16.8 fixed point: a 16 bit integer part and 8 bits of 1/256ths, so we work
+    // it out in units of 1/256 and round to the nearest one. This is done in double: a float
+    // only has 24 bits, which at a divider around 34000 is not enough to get the last 1/256 right.
+    double div = (double)clock_get_hz(clk_sys) / ((double)freq_hz * square_CYCLES_PER_PERIOD);
+    uint32_t div_256 = (uint32_t)(div * 256.0 + 0.5);
+
+    // Keep it in range (1 to 65535 + 255/256), or the integer part would silently be cut down to
+    // 16 bits (see lesson 1)
+    if (div_256 < 256) div_256 = 256;
+    if (div_256 > 0xffffff) div_256 = 0xffffff;
+
+    // Integer part in the top 16 bits, fraction in the bottom 8
+    sm_config_set_clkdiv_int_frac8(&c, div_256 >> 8, div_256 & 0xff);
+
+    pio_sm_init(pio, sm, offset, &c);
+    pio_sm_set_enabled(pio, sm, true);
+
+    // 24 bits fit exactly in a float, so this is the exact divider the hardware uses
+    return (float)div_256 / 256.0f;
+}
+%}

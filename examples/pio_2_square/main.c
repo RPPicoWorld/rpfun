@@ -24,7 +24,7 @@
 #include <stdint.h>
 #include <stdio.h>
 
-#include "square.pio.h" // Generated from square.pio by pioasm
+#include "square2.pio.h" // Generated from square2.pio by pioasm (or square.pio.h, both have square_program_init())
 
 #ifndef SQUARE_PIN
 #define SQUARE_PIN 38 // PE4 on the Streamline header (position A16), next to the LED
