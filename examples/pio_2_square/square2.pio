@@ -45,8 +45,16 @@
 ; reaches the state machine late: the new level has to get out to the pad,
 ; then through a 2-flip-flop input synchronizer (clocked by clk_sys), before
 ; an instruction can see it. Measured on a Streamline RP2350 at 150 MHz, an
-; instruction sees the pin as it was 4 system clocks earlier. So every
-; instruction has to last at least 4 system clocks:
+; instruction sees the pin as it was 4 system clocks earlier. That is the
+; whole round trip, not the synchronizer alone:
+;
+;   synchronizer (2 flip-flops, as in the datasheet)   2 clocks
+;   out to the pad and back in (output register,
+;   GPIO mux, pad driver and input buffer)              ~2 clocks
+;   round trip                                          4 clocks
+;
+; (Measured: bypassing the synchronizer, see below, shortens the loop by
+; about 2 clocks.) So every instruction has to last at least 4 system clocks:
 ;
 ;   (1 + DELAY) x clock divider >= 4
 ;
