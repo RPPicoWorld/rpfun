@@ -32,7 +32,7 @@
 #endif
 
 #ifndef PWM_HZ
-#define PWM_HZ 10000.0f // PWM frequency on both pins
+#define PWM_HZ 1000.0f // PWM frequency on both pins
 #endif
 
 #ifndef FADE_DELAY
