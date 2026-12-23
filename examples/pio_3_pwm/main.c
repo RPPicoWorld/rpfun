@@ -9,7 +9,7 @@
  * Two state machines in the same PIO block run the same PWM program (pwm.pio) from the same
  * place in program memory: one on the LED, one on SCOPE_PIN. The CPU sends each of them a new
  * high time through its TX FIFO whenever it likes. The LED fades up and down, and the scope pin
- * steps through 10 % to 90 % duty cycle, one step per second, printed on the UART.
+ * steps through 1 % to 99 % duty cycle in 1 % steps, one step per second, printed on the UART.
  *
  */
 
@@ -120,7 +120,7 @@ int main() {
 
     uint32_t now, loop_cnt = 0, next_tick = TICK_DELAY, next_fade = FADE_DELAY;
     uint32_t fade_step = 0;  // 0 .. 2 x FADE_STEPS: up, then down
-    uint32_t scope_duty = 0; // in %, stepped 10 .. 90
+    uint32_t scope_duty = 0; // in %, stepped 1 .. 99
 
     // Main loop for Core 0: the pins are not touched here. The CPU only sends a new high time
     // now and then, the state machines do the PWM.
@@ -141,8 +141,8 @@ int main() {
         }
 
         if (now >= next_tick) {
-            scope_duty = scope_duty >= 90 ? 10 : scope_duty + 10;
-            uint32_t high = pwm_program_set_high(pio, scope_sm, scope_period, scope_period * scope_duty / 100);
+            scope_duty = scope_duty >= 99 ? 1 : scope_duty + 1;
+            uint32_t high = pwm_program_set_percent(pio, scope_sm, scope_period, scope_duty);
 
             printf("Core 0 tick %5lu (loop = %lu) scope duty %2lu %% (%lu of %lu cycles high)\n", now / 1000, loop_cnt, scope_duty, high, scope_period);
             loop_cnt = 0;

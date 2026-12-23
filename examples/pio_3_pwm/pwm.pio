@@ -115,6 +115,14 @@ static inline uint32_t pwm_program_set_high(PIO pio, uint sm, uint32_t period_cy
     return high_cycles;
 }
 
+// Same as pwm_program_set_high(), with the high time given in whole percent of the period (0 to
+// 100) instead of in PIO cycles. 0 % and 100 % end up as the minimum and maximum duty cycle.
+// Returns the high time actually sent, in PIO cycles.
+static inline uint32_t pwm_program_set_percent(PIO pio, uint sm, uint32_t period_cycles, uint32_t percent) {
+    if (percent > 100) percent = 100;
+    return pwm_program_set_high(pio, sm, period_cycles, (period_cycles * percent + 50) / 100);
+}
+
 // Configure state machine 'sm' to run the pwm program from 'offset' on 'pin', with a PWM frequency
 // of 'pwm_hz'. The clock divider is the smallest whole number that makes one period fit in
 // pwm_MAX_PERIOD_CYCLES, so the duty cycle has as many steps as possible and there is no jitter
