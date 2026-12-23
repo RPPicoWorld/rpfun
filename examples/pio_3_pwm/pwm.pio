@@ -131,6 +131,8 @@ static inline uint32_t pwm_program_set_percent(PIO pio, uint sm, uint32_t period
 static inline uint32_t pwm_program_init(PIO pio, uint sm, uint offset, uint pin, float pwm_hz) {
     // Hand the pin over to this PIO block and make it an output
     pio_gpio_init(pio, pin);
+    gpio_set_drive_strength(pin, GPIO_DRIVE_STRENGTH_2MA); // 2, 4 (default), 8 or 12 mA
+    gpio_set_slew_rate(pin, GPIO_SLEW_RATE_SLOW);           // default is SLOW
     pio_sm_set_consecutive_pindirs(pio, sm, pin, 1, true);
 
     // The default config from pioasm already knows about ".side_set 1 opt"

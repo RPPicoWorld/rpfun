@@ -82,6 +82,9 @@
 static inline float square_program_init(PIO pio, uint sm, uint offset, uint pin, float freq_hz) {
     // Hand the pin over to this PIO block and make it an output
     pio_gpio_init(pio, pin);
+    gpio_set_drive_strength(pin, GPIO_DRIVE_STRENGTH_2MA); // 2, 4 (default), 8 or 12 mA
+    gpio_set_slew_rate(pin, GPIO_SLEW_RATE_FAST);           // default is SLOW
+
     pio_sm_set_consecutive_pindirs(pio, sm, pin, 1, true);
 
     // The default config from pioasm already knows about ".side_set 1" (1 bit, not optional)

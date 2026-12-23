@@ -24,14 +24,14 @@
 #include <stdint.h>
 #include <stdio.h>
 
-#include "square2.pio.h" // Generated from square2.pio by pioasm (or square.pio.h, both have square_program_init())
+#include "square.pio.h" // Generated from square2.pio by pioasm (or square.pio.h, both have square_program_init())
 
 #ifndef SQUARE_PIN
 #define SQUARE_PIN 38 // PE4 on the Streamline header (position A16), next to the LED
 #endif
 
 #ifndef SQUARE_HZ
-#define SQUARE_HZ 10000.0f // Requested output frequency
+#define SQUARE_HZ 1500000.0f // Requested output frequency
 #endif
 
 #ifndef TICK_DELAY
